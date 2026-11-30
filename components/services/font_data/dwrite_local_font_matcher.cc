@@ -175,9 +175,15 @@ void DWriteLocalFontMatcher::GetLocalFontSet(
 
     for (UINT32 font_index = 0; font_index < n_fonts; ++font_index) {
       Microsoft::WRL::ComPtr<IDWriteFontFaceReference> font_face;
+#if defined(__MINGW32__)
+      hr = factory3->CreateFontFaceReference_(font_file.Get(), font_index,
+                                              DWRITE_FONT_SIMULATIONS_NONE,
+                                              &font_face);
+#else
       hr = factory3->CreateFontFaceReference(font_file.Get(), font_index,
                                              DWRITE_FONT_SIMULATIONS_NONE,
                                              &font_face);
+#endif
       if (FAILED(hr)) {
         continue;
       }

@@ -77,12 +77,18 @@ component("gamepad") {
 
   defines = [ "DEVICE_GAMEPAD_IMPLEMENTATION" ]
 
-  if (is_win) {
+  if (is_win && !is_mingw) {
+    # mingw-w64 has no GameInput.h.
     sources += [
       "gameinput_data_fetcher.cc",
       "gameinput_data_fetcher.h",
       "gameinput_gamepad_device.cc",
       "gameinput_gamepad_device.h",
+    ]
+  }
+
+  if (is_win) {
+    sources += [
       "gamepad_standard_mappings_win.cc",
       "hid_writer_win.cc",
       "hid_writer_win.h",

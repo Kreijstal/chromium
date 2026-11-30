@@ -5,9 +5,14 @@
 #ifndef UI_SHELL_DIALOGS_SAFE_ACCEPT_FILE_DIALOG_EVENT_HANDLER_WIN_H_
 #define UI_SHELL_DIALOGS_SAFE_ACCEPT_FILE_DIALOG_EVENT_HANDLER_WIN_H_
 
+#if defined(__MINGW32__)
+#include <shobjidl.h>
+#else
 #include <shobjidl_core.h>
+#endif
 #include <wrl.h>
 #include <wrl/client.h>
+#include <wrl/implements.h>
 
 #include <optional>
 
