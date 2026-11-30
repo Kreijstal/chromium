@@ -57,7 +57,9 @@ void InitializeIcu(const char* exec_path) {
   path = path.parent_path() / "icudt" U_ICUDATA_TYPE_LETTER ".dat";
 
   std::ifstream data_ifstream(path, std::ios_base::binary);
-  if (!data_ifstream.is_open()) {
+  // System ICU leaves an empty placeholder data file.
+  if (!data_ifstream.is_open() ||
+      data_ifstream.peek() == std::ifstream::traits_type::eof()) {
     // When the build config is `!use_icu_data_file`, the ICU data is built into
     // the binary.
     CheckIcuDataResources();
