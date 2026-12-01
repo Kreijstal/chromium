@@ -16,6 +16,7 @@
 
 #include "base/auto_reset.h"
 #include "base/containers/heap_array.h"
+#include "base/containers/queue.h"
 #include "base/debug/gdi_debug_util_win.h"
 #include "base/feature_list.h"
 #include "base/functional/bind.h"
@@ -100,7 +101,7 @@ class AXSystemCaretWin {
   explicit AXSystemCaretWin(HWND) {}
   void Hide() {}
   void MoveCaretTo(const gfx::Rect&) {}
-  Microsoft::WRL::ComPtr<IAccessible> GetCaret() { return nullptr; }
+  IAccessible* GetCaret() const { return nullptr; }
 };
 class AXFragmentRootWin {
  public:
