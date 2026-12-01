@@ -7,7 +7,17 @@
 #include <windows.h>
 #include <winsock2.h>
 
+#if defined(__MINGW32__)
+// mingw-w64's ndattrib.h (from ndfapi.h) doesn't compile; declare what we use.
+extern "C" {
+typedef PVOID NDFHANDLE;
+HRESULT WINAPI NdfCreateWebIncident(LPCWSTR url, NDFHANDLE* handle);
+HRESULT WINAPI NdfExecuteDiagnosis(NDFHANDLE handle, HWND hwnd);
+HRESULT WINAPI NdfCloseIncident(NDFHANDLE handle);
+}
+#else
 #include <ndfapi.h>
+#endif
 
 #include <memory>
 #include <string>
