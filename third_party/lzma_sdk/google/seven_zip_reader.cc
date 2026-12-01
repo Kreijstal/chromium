@@ -36,6 +36,10 @@ extern "C" {
 #if BUILDFLAG(IS_WIN)
 #include <ntstatus.h>
 #include <windows.h>
+// Missing from mingw-w64's ntstatus.h.
+#ifndef STATUS_DEVICE_HARDWARE_ERROR
+#define STATUS_DEVICE_HARDWARE_ERROR ((NTSTATUS)0xC0000483L)
+#endif
 #endif  // BUILDFLAG(IS_WIN)
 
 namespace seven_zip {
