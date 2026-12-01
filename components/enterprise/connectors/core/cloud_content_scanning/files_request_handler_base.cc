@@ -39,6 +39,7 @@ AnalysisConnector AccessPointToEnterpriseConnector(
     case DeepScanAccessPoint::COPY:
     case DeepScanAccessPoint::PRINT:
     case DeepScanAccessPoint::NETWORK_REQUEST:
+      break;
   }
   NOTREACHED();
 }
