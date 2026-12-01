@@ -5,8 +5,10 @@
 #include "chrome/browser/permissions/system/system_media_source_win.h"
 
 #include <objidl.h>
+#include <shellapi.h>
 #include <windows.foundation.h>
 #include <windows.media.capture.h>
+#include <wrl/implements.h>
 
 #include <optional>
 #include <string_view>
@@ -144,7 +146,9 @@ void SystemMediaSourceWin::OpenSystemPermissionSetting(
     ContentSettingsType type) {
   using ABI::Windows::Foundation::IUriRuntimeClass;
   using ABI::Windows::Foundation::IUriRuntimeClassFactory;
+#if !defined(__MINGW32__)
   using ABI::Windows::System::ILauncherStatics;
+#endif
   if (launch_uri_op_) {
     return;
   }
@@ -163,6 +167,11 @@ void SystemMediaSourceWin::OpenSystemPermissionSetting(
       NOTREACHED();
   }
 
+#if defined(__MINGW32__)
+  // mingw-w64's windows.system.h has no ILauncherStatics.
+  ::ShellExecuteW(nullptr, L"open", base::UTF8ToWide(capability_name).c_str(),
+                  nullptr, nullptr, SW_SHOWNORMAL);
+#else
   ComPtr<IUriRuntimeClassFactory> uri_runtime_class_factory;
   HRESULT hr =
       base::win::GetActivationFactory<IUriRuntimeClassFactory,
@@ -197,6 +206,7 @@ void SystemMediaSourceWin::OpenSystemPermissionSetting(
                      weak_factory_.GetWeakPtr()),
       base::BindOnce(&SystemMediaSourceWin::OnLaunchUriFailure,
                      weak_factory_.GetWeakPtr()));
+#endif
 }
 
 SystemMediaSourceWin::Status SystemMediaSourceWin::SystemPermissionStatus(
