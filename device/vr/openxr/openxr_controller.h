@@ -112,12 +112,12 @@ class OpenXrController {
   template <typename T>
   XrResult QueryState(XrAction action, T* action_state) const {
     // this function should never be called because each valid XrActionState
-    // has its own template function defined below.
+    // has its own overload defined below (overloads: GCC rejects explicit
+    // specializations at class scope).
     NOTREACHED();
   }
 
-  template <>
-  XrResult QueryState<XrActionStateFloat>(
+  XrResult QueryState(
       XrAction action,
       XrActionStateFloat* action_state) const {
     action_state->type = XR_TYPE_ACTION_STATE_FLOAT;
@@ -126,8 +126,7 @@ class OpenXrController {
     return xrGetActionStateFloat(session_, &get_info, action_state);
   }
 
-  template <>
-  XrResult QueryState<XrActionStateBoolean>(
+  XrResult QueryState(
       XrAction action,
       XrActionStateBoolean* action_state) const {
     action_state->type = XR_TYPE_ACTION_STATE_BOOLEAN;
@@ -136,8 +135,7 @@ class OpenXrController {
     return xrGetActionStateBoolean(session_, &get_info, action_state);
   }
 
-  template <>
-  XrResult QueryState<XrActionStateVector2f>(
+  XrResult QueryState(
       XrAction action,
       XrActionStateVector2f* action_state) const {
     action_state->type = XR_TYPE_ACTION_STATE_VECTOR2F;
@@ -146,8 +144,7 @@ class OpenXrController {
     return xrGetActionStateVector2f(session_, &get_info, action_state);
   }
 
-  template <>
-  XrResult QueryState<XrActionStatePose>(
+  XrResult QueryState(
       XrAction action,
       XrActionStatePose* action_state) const {
     action_state->type = XR_TYPE_ACTION_STATE_POSE;
