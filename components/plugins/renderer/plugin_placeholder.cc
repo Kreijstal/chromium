@@ -182,9 +182,16 @@ void PluginPlaceholder::OnDestruct() {
 
 gin::ObjectTemplateBuilder PluginPlaceholder::GetObjectTemplateBuilder(
     v8::Isolate* isolate) {
+#if defined(__clang__)
   return gin::Wrappable<PluginPlaceholder>::GetObjectTemplateBuilder(isolate)
       .SetMethod<static_cast<void (plugins::PluginPlaceholder::*)()>(
           &PluginPlaceholder::HideCallback)>("hide");
+#else
+  // GCC rejects a base-adjusted member pointer as a template argument.
+  return gin::Wrappable<PluginPlaceholder>::GetObjectTemplateBuilder(isolate)
+      .SetMethod("hide", static_cast<void (plugins::PluginPlaceholder::*)()>(
+                             &PluginPlaceholder::HideCallback));
+#endif
 }
 
 // static
