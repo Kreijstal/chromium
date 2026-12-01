@@ -148,6 +148,9 @@ class ContextualSearchboxHandler
 {
  public:
   using RecontextualizeTabCallback = base::OnceCallback<void(bool)>;
+  // Two bases declare it; GCC calls the unqualified name ambiguous.
+  using AddFileContextCallback =
+      searchbox::mojom::PageHandler::AddFileContextCallback;
 
   ContextualSearchboxHandler(
       mojo::PendingReceiver<searchbox::mojom::PageHandler>
