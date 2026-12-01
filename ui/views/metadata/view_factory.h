@@ -400,7 +400,7 @@ using internal::Builder;
 #define DEFINE_VIEW_BUILDER(export, view_class)                             \
   namespace views {                                                         \
   template <>                                                               \
-  class export Builder<view_class>                                          \
+  class export internal::Builder<view_class>                                \
       : public view_class##BuilderT<Builder<view_class>> {                  \
    private:                                                                 \
     using ViewClass_ = view_class;                                          \
