@@ -11,7 +11,9 @@
 #include "extensions/browser/api/messaging/native_message_port_dispatcher.h"
 #include "extensions/browser/api/system_display/display_info_provider.h"
 #include "extensions/browser/api/usb_device_permissions_prompt.h"
+#if BUILDFLAG(IS_CHROMEOS)
 #include "extensions/browser/api/virtual_keyboard_private/virtual_keyboard_delegate.h"
+#endif
 #include "extensions/browser/supervised_user_extensions_delegate.h"
 
 // Complete types for the unique_ptr returns below (GCC needs them).
