@@ -5,7 +5,11 @@
 #ifndef THIRD_PARTY_BLINK_RENDERER_MODULES_XR_XR_LAYER_CLIENT_H_
 #define THIRD_PARTY_BLINK_RENDERER_MODULES_XR_XR_LAYER_CLIENT_H_
 
+#include <memory>
+
 #include "base/memory/scoped_refptr.h"
+// GCC needs the complete type for the inline unique_ptr default below.
+#include "third_party/blink/renderer/platform/graphics/gpu/xr_webgl_drawing_buffer.h"
 
 namespace blink {
 
