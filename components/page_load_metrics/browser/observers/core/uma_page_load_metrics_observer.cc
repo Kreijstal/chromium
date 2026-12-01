@@ -360,9 +360,9 @@ const char kHistogramConnectTimingFirstRequestSslDelay[] =
 UmaPageLoadMetricsObserver::UmaPageLoadMetricsObserver()
     : transition_(ui::PAGE_TRANSITION_LINK),
       was_no_store_main_resource_(false),
-      cache_bytes_(0),
-      network_bytes_(0),
-      network_bytes_including_headers_(0) {
+      cache_bytes_(),
+      network_bytes_(),
+      network_bytes_including_headers_() {
   // Emit a trigger to allow trace collection tied to navigations. For
   // simplicity, this signal happens during `WillStartRequest`, which is a bit
   // later than the `navigation_start` timestamp used in
