@@ -146,7 +146,11 @@ scoped_refptr<base::SequencedTaskRunner> GetCdmDataTaskRunner() {
 
 bool CreateCdmStorePathRootAndGrantAccessIfNeeded(
     const base::FilePath& cdm_store_path_root) {
+#if defined(__MINGW32__)
+  if (true) {  // No Media Foundation CDM in the MinGW build.
+#else
   if (!media::MediaFoundationCdm::IsAvailable()) {
+#endif
     DLOG(ERROR) << "Granting access to LPAC process is not supported prior to "
                    "Windows 10.";
     return false;
@@ -364,6 +368,7 @@ void CdmDocumentServiceImpl::OnStorageIdResponse(
 #endif  // BUILDFLAG(ENABLE_CDM_STORAGE_ID)
 
 #if BUILDFLAG(IS_WIN)
+#if !defined(__MINGW32__)  // The mojom methods are MSVC-only in this port.
 void CdmDocumentServiceImpl::GetMediaFoundationCdmData(
     GetMediaFoundationCdmDataCallback callback) {
   const url::Origin cdm_origin = origin();
@@ -447,6 +452,7 @@ void CdmDocumentServiceImpl::OnCdmEvent(media::CdmEvent event,
       break;
   }
 }
+#endif  // !defined(__MINGW32__)
 
 // This function goes over each folder located under the MediaFoundationCdm
 // store root path and delete them as needed. A folder needs to be deleted for
