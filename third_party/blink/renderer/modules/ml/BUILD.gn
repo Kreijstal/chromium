@@ -57,6 +57,7 @@ blink_modules_sources("ml") {
     "//third_party/blink/renderer/modules/webgpu",
     "//third_party/dawn/include/dawn:headers",
     "//third_party/dawn/src/dawn/wire:headers",
+    "//third_party/fp16",
   ]
 
   if (webnn_enable_graph_dump) {
@@ -64,7 +65,6 @@ blink_modules_sources("ml") {
       "webnn/ml_graph_transform/utils/ml_graph_dump.cc",
       "webnn/ml_graph_transform/utils/ml_graph_dump.h",
     ]
-    deps += [ "//third_party/fp16" ]
   }
 }
 
