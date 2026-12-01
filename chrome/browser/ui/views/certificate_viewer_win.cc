@@ -6,6 +6,9 @@
 
 #include <windows.h>
 
+// mingw-w64's cryptuiapi.h uses PROPSHEETPAGE types without including them.
+#include <prsht.h>
+
 #include <cryptuiapi.h>
 
 #include "base/functional/bind.h"
