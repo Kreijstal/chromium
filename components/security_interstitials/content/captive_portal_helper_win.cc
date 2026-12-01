@@ -7,6 +7,14 @@
 #include <netlistmgr.h>
 #include <wrl/client.h>
 
+// Property names missing from mingw-w64's netlistmgr.h.
+#ifndef NA_InternetConnectivityV4
+#define NA_InternetConnectivityV4 L"NA_InternetConnectivityV4"
+#endif
+#ifndef NA_InternetConnectivityV6
+#define NA_InternetConnectivityV6 L"NA_InternetConnectivityV6"
+#endif
+
 #include "base/win/scoped_variant.h"
 
 namespace {
