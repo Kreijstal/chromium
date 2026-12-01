@@ -6,7 +6,15 @@
 #define CHROME_UTILITY_IMPORTER_EDGE_DATABASE_READER_WIN_H_
 
 #define JET_UNICODE
+// mingw-w64's esent.h relies on windows.h being included first.
+#include <windows.h>
+
 #include <esent.h>
+
+// mingw-w64's esent.h misspells this A/W mapping as JetGetTableColumnInfoW.
+#if defined(__MINGW32__) && !defined(JetGetTableColumnInfo)
+#define JetGetTableColumnInfo JetGetTableColumnInfoW
+#endif
 #undef JET_UNICODE
 
 #include <map>
