@@ -63,7 +63,8 @@
 #include "ui/ozone/public/ozone_platform.h"
 #endif
 
-#if BUILDFLAG(IS_WIN)
+// mingw-w64's msctf.h lacks ITfHandwriting.
+#if BUILDFLAG(IS_WIN) && !defined(__MINGW32__)
 #include "content/browser/renderer_host/input/stylus_handwriting_controller_win.h"
 #endif
 
@@ -81,7 +82,7 @@ RenderWidgetHostViewBase::RenderWidgetHostViewBase(RenderWidgetHost* host)
 RenderWidgetHostViewBase::~RenderWidgetHostViewBase() {
   CHECK(!keyboard_locked_);
   CHECK(!IsPointerLocked());
-#if BUILDFLAG(IS_WIN)
+#if BUILDFLAG(IS_WIN) && !defined(__MINGW32__)
   if (StylusHandwritingControllerWin::IsHandwritingAPIAvailable()) {
     StylusHandwritingControllerWin::GetInstance()->OnHandwritingViewDestroyed(
         this);
@@ -914,7 +915,7 @@ void RenderWidgetHostViewBase::DestroyOrDefer() {
     if (is_frame_sink_id_owner_ && host() && host()->GetInputEventRouter()) {
       host()->GetInputEventRouter()->RemoveFrameSinkIdOwner(GetFrameSinkId());
     }
-#if BUILDFLAG(IS_WIN)
+#if BUILDFLAG(IS_WIN) && !defined(__MINGW32__)
     if (StylusHandwritingControllerWin::IsHandwritingAPIAvailable()) {
       StylusHandwritingControllerWin::GetInstance()->OnHandwritingViewDestroyed(
           this);

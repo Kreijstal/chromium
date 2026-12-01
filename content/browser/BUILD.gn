@@ -3044,6 +3044,9 @@ source_set("browser") {
     ]
     if (is_mingw) {
       sources -= [
+        "haptics/haptics_manager_impl_win.cc",
+        "haptics/haptics_manager_impl_win.h",
+        "haptics/haptics_waveforms_statics3_win.h",
         "renderer_host/legacy_render_widget_host_win.cc",
         "installedapp/fetch_related_win_apps_task.cc",
         "installedapp/fetch_related_win_apps_task.h",

@@ -18,6 +18,7 @@
 #include "base/logging.h"
 #include "base/memory/raw_ptr.h"
 #include "base/metrics/histogram_functions.h"
+#include "base/metrics/histogram_macros.h"
 #include "base/not_fatal_until.h"
 #include "base/notimplemented.h"
 #include "base/strings/strcat.h"
@@ -118,6 +119,8 @@
 
 #if BUILDFLAG(IS_WIN)
 #include <windows.h>
+
+#include <inputscope.h>
 
 #include "base/strings/string_util.h"
 #include "base/time/time.h"

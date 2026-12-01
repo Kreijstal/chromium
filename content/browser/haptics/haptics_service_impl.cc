@@ -16,7 +16,8 @@
 #include "content/public/browser/render_frame_host.h"
 #include "services/network/public/mojom/permissions_policy/permissions_policy_feature.mojom.h"
 
-#if BUILDFLAG(IS_WIN)
+// mingw-w64 lacks the InputHapticsManager WinRT API.
+#if BUILDFLAG(IS_WIN) && !defined(__MINGW32__)
 #include "content/browser/haptics/haptics_manager_impl_win.h"
 #endif
 
@@ -33,7 +34,7 @@ std::unique_ptr<HapticsManager> CreateHapticsManager() {
   if (GetTestFactory()) {
     return GetTestFactory().Run();
   }
-#if BUILDFLAG(IS_WIN)
+#if BUILDFLAG(IS_WIN) && !defined(__MINGW32__)
   return std::make_unique<HapticsManagerImplWin>();
 #else
   return nullptr;
