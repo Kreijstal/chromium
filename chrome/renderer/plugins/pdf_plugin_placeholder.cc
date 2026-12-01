@@ -57,9 +57,17 @@ gin::ObjectTemplateBuilder PDFPluginPlaceholder::GetObjectTemplateBuilder(
 
   if (base::CommandLine::ForCurrentProcess()->HasSwitch(
           switches::kEnablePluginPlaceholderTesting)) {
+#if defined(__clang__)
     builder.SetMethod<static_cast<void (PDFPluginPlaceholder::*)()>(
         &PDFPluginPlaceholder::NotifyPlaceholderReadyForTestingCallback)>(
         "notifyPlaceholderReadyForTesting");
+#else
+    // GCC rejects a base-adjusted member pointer as a template argument.
+    builder.SetMethod(
+        "notifyPlaceholderReadyForTesting",
+        static_cast<void (PDFPluginPlaceholder::*)()>(
+            &PDFPluginPlaceholder::NotifyPlaceholderReadyForTestingCallback));
+#endif
   }
 
   return builder;
