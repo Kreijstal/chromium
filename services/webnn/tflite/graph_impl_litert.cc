@@ -41,8 +41,10 @@
 #include "services/webnn/webnn_graph_impl.h"
 #include "services/webnn/webnn_switches.h"
 #include "third_party/abseil-cpp/absl/container/flat_hash_set.h"
+#if BUILDFLAG(WEBNN_USE_DAWN)
 #include "third_party/dawn/include/dawn/native/DawnNative.h"
 #include "third_party/dawn/include/dawn/webgpu.h"
+#endif
 #include "third_party/flatbuffers/src/include/flatbuffers/flatbuffers.h"
 #include "third_party/litert/buildflags.h"
 #include "third_party/litert/src/litert/c/litert_common.h"
@@ -223,6 +225,7 @@ class GraphImplLiteRt::ComputeResources {
           ::litert::EnvironmentOptions::Tag::kSystemGpuAcceleratorHandle,
           static_cast<const void*>(&LiteRtAcceleratorImpl));
 #endif
+#if BUILDFLAG(WEBNN_USE_DAWN)
       const DawnProcTable* dawn_procs = static_cast<const DawnProcTable*>(
           self->webgpu_properties_.dawn_procs.get());
 
@@ -248,6 +251,7 @@ class GraphImplLiteRt::ComputeResources {
             ::litert::EnvironmentOptions::Tag::kWebGpuQueue,
             reinterpret_cast<int64_t>(dawn_procs->deviceGetQueue(c_device)));
       }
+#endif  // BUILDFLAG(WEBNN_USE_DAWN)
       if (!self->webgpu_properties_.webgpu_flush.is_null()) {
         self->litert_webgpu_flush_callback_ = {
             .callback = &RunClosure,
