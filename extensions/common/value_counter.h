@@ -47,7 +47,7 @@ class ValueCounter {
   size_t total_count() const { return total_count_; }
 
   // Returns the number of distinct values being counted.
-  size_t distinct_count() const { return entries_.size(); }
+  size_t distinct_count() const;
 
  private:
   struct Entry;
