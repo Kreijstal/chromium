@@ -297,8 +297,10 @@ void RouteToManager(
         AutofillDriverRouter::RoutedCallback<ManagerArgs...>,
         autofill::AutofillDriver& source,
         RouterArgs...),
-    void (AutofillManager::*manager_fun)(ManagerArgs...,
-                                         AutofillManager::RendererEventPassKey),
+    // Non-deduced: GCC can't deduce a pack that isn't last.
+    std::type_identity_t<void (AutofillManager::*)(
+        ManagerArgs...,
+        AutofillManager::RendererEventPassKey)> manager_fun,
     ActualArgs&&... args) {
   if (!bad_message::CheckArgs(args...) ||
       !bad_message::CheckFrameNotPrerendering(source.render_frame_host())) {
