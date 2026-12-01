@@ -13,6 +13,8 @@
 // SECURITY_WIN32 must be defined in order to get
 // EXTENDED_NAME_FORMAT enumeration.
 #define SECURITY_WIN32 1
+// mingw-w64: winternl.h's UNICODE_STRING first, as base/win expects.
+#include <winternl.h>
 #include <security.h>
 #undef SECURITY_WIN32
 
