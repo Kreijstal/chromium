@@ -25,6 +25,12 @@ source_set("generic_sensor") {
     "//device/base/synchronization",
     "//ui/gfx/geometry",
   ]
+
+  # GCC lowers the atomic_ref load of the 48-byte SensorReading to a
+  # libatomic call; Linux links libatomic globally.
+  if (is_mingw) {
+    libs = [ "atomic" ]
+  }
 }
 
 source_set("sensor_configuration") {
