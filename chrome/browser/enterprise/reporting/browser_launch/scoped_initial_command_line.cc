@@ -31,6 +31,11 @@ ScopedInitialCommandLine::~ScopedInitialCommandLine() {
 // allowing them to use ScopedInitialCommandLine to temporarily override
 // the command line. For other targets that link chrome_main.cc, they will use
 // the real function that returns the command line captured at browser startup.
+#if defined(__MINGW32__)
+// MinGW links chrome.dll with --whole-archive, so this fallback and the real
+// definition in chrome_main.cc meet; let the real one win.
+__attribute__((weak))
+#endif
 const base::CommandLine& GetInitialBrowserCommandLine() {
   if (g_initial_command_line_override) {
     return *g_initial_command_line_override;

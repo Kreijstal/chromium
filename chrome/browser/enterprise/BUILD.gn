@@ -854,6 +854,14 @@ source_set("impl") {
       "//extensions/browser",
     ]
   }
+
+  # MinGW links chrome.dll with --whole-archive, and :browser_launch_reporting
+  # already compiles this file.
+  if (is_mingw) {
+    sources -= [
+      "reporting/browser_launch/browser_launch_event_uploader_desktop.cc",
+    ]
+  }
 }
 
 # Tests for files in the util/ subdirectory live here because util/BUILD.gn only
