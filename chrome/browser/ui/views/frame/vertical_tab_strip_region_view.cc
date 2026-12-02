@@ -543,10 +543,11 @@ gfx::Size VerticalTabStripRegionView::CalculatePreferredSize(
   const double expand_percent =
       *controller->GetCurrentValue(TabStripAnimations::kVerticalTabStrip,
                                    TabStripAnimations::kTabStripWidth);
+  const double expand_width = expand_amount * expand_percent;
   size.set_width(tabs::kVerticalTabStripCollapsedWidth +
                  (motion == TabStripAnimations::kExpand
-                      ? std::floor<double>
-                      : std::ceil<double>)(expand_amount * expand_percent));
+                      ? std::floor(expand_width)
+                      : std::ceil(expand_width)));
   return size;
 }
 
