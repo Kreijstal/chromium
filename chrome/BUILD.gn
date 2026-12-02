@@ -257,6 +257,13 @@ if (!is_android && !is_mac) {
         "//chrome/windows_services/elevated_tracing_service",
         "//components/crash/win:chrome_wer",
       ]
+      if (is_mingw) {
+        # System services for Google's installer; not part of this build.
+        data_deps -= [
+          "//chrome/elevation_service",
+          "//chrome/windows_services/elevated_tracing_service",
+        ]
+      }
 
       if (is_chrome_branded) {
         data_deps += [
