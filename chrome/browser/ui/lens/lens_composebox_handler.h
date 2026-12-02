@@ -26,6 +26,9 @@ class LensComposeboxController;
 class LensComposeboxHandler : public composebox::mojom::PageHandler,
                               public SearchboxHandler {
  public:
+  using GetSmartTabSharingActiveCallback =
+      composebox::mojom::PageHandler::GetSmartTabSharingActiveCallback;
+
   explicit LensComposeboxHandler(
       lens::LensComposeboxController* parent_controller,
       Profile* profile,
