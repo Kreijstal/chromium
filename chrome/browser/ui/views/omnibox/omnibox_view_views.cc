@@ -840,7 +840,7 @@ ui::TextInputType OmniboxViewViews::GetPreferredTextInputType() const {
 // static
 ui::TextInputType OmniboxViewViews::GetPreferredTextInputType(
     const ui::InputMethod* input_method) {
-#if BUILDFLAG(IS_WIN)
+#if BUILDFLAG(IS_MSVC)  // MinGW's InputMethod has no IsInputLocaleCJK().
   // We'd like to set the text input type to TEXT_INPUT_TYPE_URL, because this
   // triggers URL-specific layout in software keyboards, e.g. adding top-level
   // "/" and ".com" keys for English.  However, this also causes IMEs to default
@@ -850,7 +850,7 @@ ui::TextInputType OmniboxViewViews::GetPreferredTextInputType(
   if (input_method && input_method->IsInputLocaleCJK()) {
     return ui::TEXT_INPUT_TYPE_SEARCH;
   }
-#endif  // BUILDFLAG(IS_WIN)
+#endif  // BUILDFLAG(IS_MSVC)
   return ui::TEXT_INPUT_TYPE_URL;
 }
 
