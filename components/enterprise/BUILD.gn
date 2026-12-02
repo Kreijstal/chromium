@@ -164,6 +164,16 @@ static_library("enterprise") {
       "//components/enterprise/device_attestation/android:jni_headers",
     ]
   }
+
+  # MinGW links chrome.dll with --whole-archive, so use the promotion
+  # source_set's copy instead of compiling the checker twice.
+  if (is_mingw) {
+    sources -= [
+      "browser/promotion/promotion_eligibility_checker.cc",
+      "browser/promotion/promotion_eligibility_checker.h",
+    ]
+    deps += [ "//components/enterprise/browser/promotion" ]
+  }
 }
 
 static_library("test_support") {
