@@ -101,7 +101,10 @@ if (is_win || is_chromeos || is_mac) {
       ]
     }
 
-    if (is_win) {
+    if (is_win && is_mingw) {
+      # mingw-w64 lacks the async WinRT pieces; sharing reports an error.
+      sources += [ "win/share_operation_mingw.cc" ]
+    } else if (is_win) {
       sources += [
         "win/share_operation.cc",
         "win/show_share_ui_for_window_operation.cc",
