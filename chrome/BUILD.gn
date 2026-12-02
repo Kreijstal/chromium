@@ -263,6 +263,9 @@ if (!is_android && !is_mac) {
           "//chrome/elevation_service",
           "//chrome/windows_services/elevated_tracing_service",
         ]
+
+        # The port compiles notification_helper out (is_msvc only).
+        data_deps -= [ "//chrome/notification_helper" ]
       }
 
       if (is_chrome_branded) {
