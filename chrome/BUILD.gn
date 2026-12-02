@@ -284,7 +284,10 @@ if (!is_android && !is_mac) {
         # Set /SUBSYSTEM:WINDOWS for chrome.exe itself, unless a console build
         # has been requested.
         configs -= [ "//build/config/win:console" ]
-        configs += [ "//build/config/win:windowed" ]
+        configs += [
+          "//build/config/win:windowed",
+          "//build/config/win:wwinmain",
+        ]
       }
 
       configs += [

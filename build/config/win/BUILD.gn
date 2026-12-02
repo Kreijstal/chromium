@@ -714,6 +714,14 @@ config("windowed") {
   }
 }
 
+# Executables whose entry point is wWinMain. MinGW's CRT only calls it with
+# -municode; MSVC picks the entry point by itself.
+config("wwinmain") {
+  if (is_mingw) {
+    ldflags = [ "-municode" ]
+  }
+}
+
 # Incremental linking ----------------------------------------------------------
 
 # Applies incremental linking or not depending on the current configuration.

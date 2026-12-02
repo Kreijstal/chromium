@@ -20,7 +20,10 @@ executable("notification_helper") {
     "//build/config/compiler:cet_shadow_stack",
     "//build/config/win:console",
   ]
-  configs += [ "//build/config/win:windowed" ]
+  configs += [
+    "//build/config/win:windowed",
+    "//build/config/win:wwinmain",
+  ]
 
   deps = [
     ":constants",
