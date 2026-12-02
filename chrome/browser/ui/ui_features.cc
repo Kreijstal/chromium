@@ -22,6 +22,7 @@ namespace features {
 // Enables the migration of browser commands to Action API.
 BASE_FEATURE(kUseActionsForBrowserCommands, base::FEATURE_ENABLED_BY_DEFAULT);
 
+#if !defined(__MINGW32__)
 // Enables the use of WGC for the Eye Dropper screen capture.
 BASE_FEATURE(kAllowEyeDropperWGCScreenCapture,
 #if BUILDFLAG(IS_WIN)
@@ -30,6 +31,10 @@ BASE_FEATURE(kAllowEyeDropperWGCScreenCapture,
              base::FEATURE_DISABLED_BY_DEFAULT
 #endif  // BUILDFLAG(IS_WIN)
 );
+#else
+// MinGW links chrome.dll with --whole-archive, so the identical definition in
+// //components/eye_dropper would clash; that one is used.
+#endif
 
 // Controls the rollout of window-scoped, listener-style observation for
 // browser window UI. When enabled, consumers subscribe to window-scoped
