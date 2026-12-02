@@ -479,6 +479,11 @@ source_set("impl") {
       "system_pdh_metrics_provider_win.cc",
       "tpm_metrics_provider_win.cc",
     ]
+    if (is_mingw) {
+      # MinGW stub: base::win::PostAsyncHandlers is MSVC-only.
+      sources -= [ "key_credential_manager_support_reporter_win.cc" ]
+      sources += [ "key_credential_manager_support_reporter_win_mingw.cc" ]
+    }
     deps += [
       "//chrome/browser/win",
       "//chrome/browser/win:cloud_synced_folder_checker",
