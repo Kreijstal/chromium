@@ -43,8 +43,15 @@ class FeatureListTest;
 // multiple components, then write:
 //
 //   COMPONENT_EXPORT(MY_COMPONENT) BASE_DECLARE_FEATURE(kMyFeature);
+#if defined(__MINGW32__) && !defined(__clang__)
+// GCC ignores a dllexport/dllimport written before `extern "C"`, so on MinGW
+// use C++ linkage with the C symbol name instead.
+#define BASE_DECLARE_FEATURE(kFeature) \
+  extern constinit const base::Feature kFeature __asm__(#kFeature)
+#else
 #define BASE_DECLARE_FEATURE(kFeature) \
   extern "C" constinit const base::Feature kFeature
+#endif
 
 // Provides a definition for `kFeature` with `name` and `default_state`, e.g.
 //
