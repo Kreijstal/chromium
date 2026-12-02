@@ -1205,26 +1205,6 @@ void D3DImageBacking::InitPersistentGraphiteDawnAccess(
   }
 }
 
-Microsoft::WRL::ComPtr<ID3D12Resource> D3DImageBacking::EnsureD3D12Resource() {
-  if (is_texture_unwrapped_for_d3d12_) {
-    return d3d12_resource_;
-  }
-  auto d3d12_resource = PrepareD3D11on12TextureForD3D12(
-      d3d11_texture_.Get(), GetOrCreateCommandQueueFor11On12());
-  is_texture_unwrapped_for_d3d12_ = true;
-  // We want to avoid churning DCompTextures as much as possible. However,
-  // `d3d12_resource` may not equal `d3d12_resource_` in the case where
-  // D3D11on12 has decided to allocate a new object for the resource.
-  // Example: Developer calls UpdateSubresource to modify a resource that is
-  // currently being read or written to by the GPU.
-  if (d3d12_resource != d3d12_resource_) {
-    dcomp_texture_.Reset();
-    d3d12_resource_ = std::move(d3d12_resource);
-    d3d12_shared_texture_memory_is_current_ = false;
-  }
-  return d3d12_resource_;
-}
-
 wgpu::Texture D3DImageBacking::GetOrCreateDawnTexture(
     const wgpu::Device device,
     const wgpu::SharedTextureMemory& shared_texture_memory,
@@ -1251,6 +1231,26 @@ wgpu::Texture D3DImageBacking::GetOrCreateDawnTexture(
   return texture;
 }
 #endif  // BUILDFLAG(USE_DAWN)
+
+Microsoft::WRL::ComPtr<ID3D12Resource> D3DImageBacking::EnsureD3D12Resource() {
+  if (is_texture_unwrapped_for_d3d12_) {
+    return d3d12_resource_;
+  }
+  auto d3d12_resource = PrepareD3D11on12TextureForD3D12(
+      d3d11_texture_.Get(), GetOrCreateCommandQueueFor11On12());
+  is_texture_unwrapped_for_d3d12_ = true;
+  // We want to avoid churning DCompTextures as much as possible. However,
+  // `d3d12_resource` may not equal `d3d12_resource_` in the case where
+  // D3D11on12 has decided to allocate a new object for the resource.
+  // Example: Developer calls UpdateSubresource to modify a resource that is
+  // currently being read or written to by the GPU.
+  if (d3d12_resource != d3d12_resource_) {
+    dcomp_texture_.Reset();
+    d3d12_resource_ = std::move(d3d12_resource);
+    d3d12_shared_texture_memory_is_current_ = false;
+  }
+  return d3d12_resource_;
+}
 
 #if BUILDFLAG(IS_WIN)
 void D3DImageBacking::UpdateExternalFence(
