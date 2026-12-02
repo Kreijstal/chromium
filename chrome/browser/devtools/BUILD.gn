@@ -559,6 +559,16 @@ static_library("devtools") {
   if (!is_android) {
     deps += [ "//chrome/browser/ui:browser_tab_strip_tracker" ]
   }
+
+  # MinGW links chrome.dll with --whole-archive, so a file in both this
+  # library and its own source_set is defined twice.
+  if (is_mingw && enable_devtools_frontend) {
+    sources -= [
+      "devtools_contents_resizing_strategy.cc",
+      "devtools_contents_resizing_strategy.h",
+    ]
+    deps += [ ":devtools_contents_resizing_strategy" ]
+  }
 }
 
 static_library("test_support") {
