@@ -47,7 +47,7 @@ class ReadAnythingContentsWrapper {
     return *wrapper_;
   }
 
-  Ptr release() && { return std::move(wrapper_); }
+  Ptr release() &&;
 
  private:
   Ptr wrapper_;

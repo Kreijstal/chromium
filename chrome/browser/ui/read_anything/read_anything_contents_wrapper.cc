@@ -15,3 +15,7 @@ ReadAnythingContentsWrapper::ReadAnythingContentsWrapper(
 ReadAnythingContentsWrapper& ReadAnythingContentsWrapper::operator=(
     ReadAnythingContentsWrapper&&) noexcept = default;
 ReadAnythingContentsWrapper::~ReadAnythingContentsWrapper() = default;
+
+ReadAnythingContentsWrapper::Ptr ReadAnythingContentsWrapper::release() && {
+  return std::move(wrapper_);
+}
