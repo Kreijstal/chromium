@@ -405,9 +405,11 @@ std::unique_ptr<VideoOverlayWindowViews> VideoOverlayWindowViews::Create(
     input_scope = IS_DEFAULT;
   }
 
+#if !defined(__MINGW32__)  // The port builds no TSF input scope.
   ui::tsf_inputscope::SetInputScope(
       overlay_window->GetNativeWindow()->GetHost()->GetAcceleratedWidget(),
       input_scope);
+#endif
 
 #endif  // BUILDFLAG(IS_WIN)
 
