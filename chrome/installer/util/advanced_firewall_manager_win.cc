@@ -17,6 +17,13 @@
 #include "base/win/scoped_bstr.h"
 #include "base/win/scoped_variant.h"
 
+#if defined(__MINGW32__)
+// mingw-w64's netfw.h declares these but no import library defines them.
+#include <initguid.h>
+DEFINE_GUID(CLSID_NetFwPolicy2, 0xe2b3c97f, 0x6ae1, 0x41ac, 0x81, 0x7a, 0xf6, 0xf9, 0x21, 0x66, 0xd7, 0xdd);
+DEFINE_GUID(CLSID_NetFwRule, 0x2c5bc43e, 0x3369, 0x4c33, 0xab, 0x0c, 0xbe, 0x94, 0x69, 0x67, 0x7a, 0xf4);
+#endif
+
 namespace installer {
 
 AdvancedFirewallManager::AdvancedFirewallManager() = default;
