@@ -331,6 +331,13 @@ component("gpu") {
         "windows/d3d_h265_accelerator.h",
       ]
     }
+    if (is_mingw && enable_hevc_parser_and_hw_decoder) {
+      # The D3D12 encode delegate it builds on is MSVC-only (see above).
+      sources -= [
+        "windows/d3d12_video_encode_h265_delegate.cc",
+        "windows/d3d12_video_encode_h265_delegate.h",
+      ]
+    }
     deps += [
       "//gpu/ipc/common",
       "//media/base/win:color_space_util_win",

@@ -6,6 +6,29 @@
 #define MEDIA_GPU_WINDOWS_D3D12_HELPERS_H_
 
 #include "third_party/microsoft_dxheaders/src/include/directx/d3d12.h"
+
+#if defined(__MINGW32__)
+// The DirectX-Headers d3d12.h declares no __CRT_UUID_DECL; dxguids.h adds
+// them so __uuidof/IID_PPV_ARGS work with GCC. mingw-w64's own d3d12.h,
+// d3d12video.h and d3d12sdklayers.h declare theirs, so skip the sections
+// whose guard those set (they lack the newer interfaces tested below).
+#pragma push_macro("__d3d12_h__")
+#pragma push_macro("__d3d12video_h__")
+#pragma push_macro("__d3d12sdklayers_h__")
+#if !defined(__ID3D12CommandQueue1_INTERFACE_DEFINED__)
+#undef __d3d12_h__
+#endif
+#if !defined(__ID3D12VideoDevice4_INTERFACE_DEFINED__)
+#undef __d3d12video_h__
+#endif
+#if !defined(__ID3D12Debug6_INTERFACE_DEFINED__)
+#undef __d3d12sdklayers_h__
+#endif
+#include <dxguids/dxguids.h>
+#pragma pop_macro("__d3d12sdklayers_h__")
+#pragma pop_macro("__d3d12video_h__")
+#pragma pop_macro("__d3d12_h__")
+#endif
 // Windows SDK headers should be included after DirectX headers.
 
 #include <array>
