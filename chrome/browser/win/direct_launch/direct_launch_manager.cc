@@ -60,6 +60,15 @@ IExperimentalAPIInvoker : public IUnknown {
                                            BOOL* is_supported) = 0;
 };
 
+#if defined(__MINGW32__)
+}  // namespace
+}  // namespace direct_launch
+// GCC ignores __declspec(uuid); __uuidof needs this.
+__CRT_UUID_DECL(direct_launch::IExperimentalAPIInvoker, 0x6fb3e48c, 0xba77, 0x4f80, 0xb9, 0xc9, 0x77, 0x63, 0x5a, 0x08, 0xa7, 0xf8)
+namespace direct_launch {
+namespace {
+#endif
+
 // CLSID_ExperimentalAPIInvoker.
 constexpr CLSID kExperimentalApiInvokerClsid = {
     0x81AF2611,

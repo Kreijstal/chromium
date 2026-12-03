@@ -54,6 +54,12 @@ const CLSID CLSID_TrayNotify = {
 
 }  // namespace
 
+#if defined(__MINGW32__)
+// GCC ignores __declspec(uuid); __uuidof needs these.
+__CRT_UUID_DECL(ITrayNotify, 0xFB852B2C, 0x6BAD, 0x4605, 0x95, 0x51, 0xF1, 0x5F, 0x87, 0x83, 0x09, 0x35)
+__CRT_UUID_DECL(ITrayNotifyWin8, 0xD133CE13, 0x3537, 0x48BA, 0x93, 0xA7, 0xAF, 0xCD, 0x5D, 0x20, 0x53, 0xB4)
+#endif
+
 StatusTrayStateChangerWin::StatusTrayStateChangerWin(UINT icon_id, HWND window)
     : interface_version_(INTERFACE_VERSION_UNKNOWN),
       icon_id_(icon_id),

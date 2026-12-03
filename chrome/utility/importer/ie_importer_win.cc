@@ -15,6 +15,11 @@
 #include <wininet.h>
 #include <wrl/client.h>
 
+#if defined(__MINGW32__)
+// mingw-w64's intshcut.h has no __CRT_UUID_DECL for it.
+__CRT_UUID_DECL(IUniformResourceLocatorW, 0xCABB0DA0, 0xDA57, 0x11CF, 0x99, 0x74, 0x00, 0x20, 0xAF, 0xD7, 0x97, 0x62)
+#endif
+
 #include <algorithm>
 #include <map>
 #include <string>
