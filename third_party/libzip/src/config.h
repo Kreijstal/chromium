@@ -62,7 +62,12 @@
 #define HAVE_STRICMP
 #define HAVE_MEMCPY_S
 #define HAVE__SNWPRINTF_S
+#if defined(__MINGW32__)
+// The UCRT has _snprintf_s but no C11 snprintf_s.
+#define HAVE__SNPRINTF_S
+#else
 #define HAVE_SNPRINTF_S
+#endif
 #define HAVE_STRNCPY_S
 #define HAVE_STRERROR_S
 #endif
