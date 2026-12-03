@@ -65,7 +65,12 @@ ChildProcessLauncherHelper::CreateNamedPlatformChannelOnLauncherThread() {
 std::unique_ptr<FileMappedForLaunch>
 ChildProcessLauncherHelper::GetFilesToMap() {
   // Windows uses LaunchOptions to pass filehandles to children.
+#if defined(__MINGW32__)
+  // LaunchOnLauncherThread dereferences this; libstdc++ asserts on null.
+  return std::make_unique<FileMappedForLaunch>();
+#else
   return nullptr;
+#endif
 }
 
 void ChildProcessLauncherHelper::PassLoggingSwitches(
