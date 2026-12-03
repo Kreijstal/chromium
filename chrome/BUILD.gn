@@ -310,6 +310,14 @@ if (!is_android && !is_mac) {
         # Increase the initial stack size. The default is 1MB, this is 8MB.
         ldflags = [ "/STACK:0x800000" ]
       }
+      if (is_mingw) {
+        ldflags = []
+        if (current_cpu == "x86") {
+          ldflags += [ "-Wl,--stack,0x80000" ]
+        } else {
+          ldflags += [ "-Wl,--stack,0x800000" ]
+        }
+      }
     } else if (use_aura) {
       # Non-Windows aura entrypoint.
       sources += [ "app/chrome_exe_main_aura.cc" ]
