@@ -51,6 +51,9 @@
 #include "base/debug/dump_without_crashing.h"
 #include "base/debug/handle_hooks_win.h"
 #include "base/win/current_module.h"
+#include "base/base_paths.h"
+#include "base/files/file_path.h"
+#include "base/path_service.h"
 #include "base/win/win_util.h"
 #include "chrome/chrome_elf/chrome_elf_main.h"
 #include "chrome/common/chrome_constants.h"
@@ -116,6 +119,18 @@ int ChromeMain(int argc, const char** argv) {
 
 #if BUILDFLAG(IS_WIN)
   install_static::InitializeFromPrimaryModule();
+#if defined(__MINGW32__)
+  // base is a shared DLL here, so DIR_MODULE/DIR_ASSETS would name its
+  // directory. Resources and locales live next to chrome.dll.
+  {
+    wchar_t module_path[MAX_PATH];
+    if (::GetModuleFileNameW(CURRENT_MODULE(), module_path, MAX_PATH)) {
+      const base::FilePath dir = base::FilePath(module_path).DirName();
+      base::PathService::Override(base::DIR_MODULE, dir);
+      base::PathService::Override(base::DIR_ASSETS, dir);
+    }
+  }
+#endif
 #if !defined(COMPONENT_BUILD) && DCHECK_IS_ON()
   // Patch the main EXE on non-component builds when DCHECKs are enabled.
   // This allows detection of third party code that might attempt to meddle with
