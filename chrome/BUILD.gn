@@ -158,7 +158,7 @@ if (!is_android && !is_mac) {
     }
   }
 
-  if (is_win) {
+  if (is_msvc) {
     _chrome_output_name = "initialexe/chrome"
   } else {
     _chrome_output_name = "chrome"
