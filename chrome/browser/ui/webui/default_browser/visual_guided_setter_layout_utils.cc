@@ -140,7 +140,12 @@ LayoutScaleEntry InterpolateLayoutEntry(float text_scale) {
 }
 
 float GetTextScaleFactor() {
+#if defined(__MINGW32__)
+  // The port builds no UwpTextScaleFactor (WinRT UISettings).
+  return 1.0f;
+#else
   return display::win::UwpTextScaleFactor::Instance()->GetTextScaleFactor();
+#endif
 }
 
 // The left and right window borders together, in physical pixels. The frame
