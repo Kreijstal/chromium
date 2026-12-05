@@ -405,6 +405,10 @@ void VideoCaptureServiceImpl::LazyInitializeDeviceFactory() {
 #elif !BUILDFLAG(IS_MINGW)
   device_factory_ = std::make_unique<VirtualDeviceEnabledDeviceFactory>(
       std::make_unique<DeviceFactoryImpl>(std::move(video_capture_system)));
+#else
+  // No platform capture on MinGW; virtual devices only.
+  device_factory_ =
+      std::make_unique<VirtualDeviceEnabledDeviceFactory>(nullptr);
 #endif  // BUILDFLAG(IS_CHROMEOS)
 }
 
