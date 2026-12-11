@@ -6,6 +6,7 @@ import("//build/buildflag_header.gni")
 import("//build/config/arm.gni")
 import("//build/config/compiler/compiler.gni")
 import("//build/config/dcheck_always_on.gni")
+import("//build/config/jumbo.gni")
 import("//build/config/python.gni")
 import("//build/config/ui.gni")
 import("//build/nocompile.gni")
@@ -254,7 +255,35 @@ rust_static_library("xml_ffi") {
   ]
 }
 
-component("core") {
+jumbo_component("core") {
+  jumbo_excluded_sources = []
+  if (is_mingw) {
+    # Keep namespace, macro and header-order collisions in separate units.
+    jumbo_excluded_sources =
+        rebase_path([
+                      "annotation/annotation_agent_impl.cc",
+                      "css/clip_path_paint_image_generator.cc",
+                      "css/properties/css_color_function_parser.cc",
+                      "fileapi/public_url_manager.cc",
+                      "frame/cached_permission_status.cc",
+                      "frame/local_frame_mojo_handler.cc",
+                      "html/canvas/html_canvas_accessibility_manager.cc",
+                      "html/track/vtt/vtt_cue_layout_algorithm.cc",
+                      "inspector/inspector_style_sheet.cc",
+                      "layout/flex/flex_layout_algorithm.cc",
+                      "paint/pre_paint_tree_walk.cc",
+                      "paint/svg_mask_painter.cc",
+                      "speculation_rules/speculation_rule_set.cc",
+                      "streams/miscellaneous_operations.cc",
+                      "streams/queue_with_sizes.cc",
+                      "style/style_crossfade_image.cc",
+                      "timing/performance_timing_for_reporting.cc",
+                      "xml/parser/xml_document_parser_rs.cc",
+                    ],
+                    "",
+                    ".")
+  }
+
   output_name = "blink_core"
 
   visibility = []  # Allow re-assignment of list.
@@ -916,8 +945,7 @@ code_generator("make_core_generated_atrule_names") {
     "$blink_core_output_dir/css/parser/at_rule_descriptors.cc",
     "$blink_core_output_dir/css/parser/at_rule_descriptors.h",
   ]
-  other_args = [
-  ]
+  other_args = []
   if (gperf_from_path) {
     other_args += [
       "--gperf",
@@ -985,8 +1013,7 @@ code_generator("make_core_generated_css_value_keywords") {
     "$blink_core_output_dir/css_value_keywords.cc",
     "$blink_core_output_dir/css_value_keywords.h",
   ]
-  other_args = [
-  ]
+  other_args = []
   if (gperf_from_path) {
     other_args += [
       "--gperf",

@@ -6,6 +6,7 @@ import("//base/trace_event/tracing.gni")
 import("//build/buildflag_header.gni")
 import("//build/compiled_action.gni")
 import("//build/config/compiler/compiler.gni")
+import("//build/config/jumbo.gni")
 import("//build/config/rust.gni")
 import("//build/config/ui.gni")
 import("//build/nocompile.gni")
@@ -457,7 +458,25 @@ source_set("image_headers") {
   ]
 }
 
-component("platform") {
+jumbo_component("platform") {
+  jumbo_excluded_sources = []
+  if (is_mingw) {
+    # Keep namespace, macro and header-order collisions in separate units.
+    jumbo_excluded_sources = [
+      "audio/hrtf_elevation.cc",
+      "audio/up_sampler.cc",
+      "fonts/font_size_adjust.cc",
+      "fonts/shaping/shape_result.cc",
+      "fonts/shaping/stretchy_operator_shaper.cc",
+      "graphics/begin_frame_provider.cc",
+      "graphics/color.cc",
+      "image-encoders/image_encoder.cc",
+      "peerconnection/rtc_video_decoder_factory.cc",
+      "widget/input/elastic_overscroll_controller.cc",
+      "widget/input/widget_base_input_handler.cc",
+    ]
+  }
+
   visibility = []  # Allow re-assignment of list.
   visibility = [ "//third_party/blink/*" ]
   output_name = "blink_platform"

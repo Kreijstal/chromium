@@ -7,6 +7,7 @@ import("//build/config/cast.gni")
 import("//build/config/compiler/compiler.gni")
 import("//build/config/cronet/config.gni")
 import("//build/config/features.gni")
+import("//build/config/jumbo.gni")
 import("//build/rust/rust_static_library.gni")
 import("//crypto/features.gni")
 import("//net/features.gni")
@@ -190,7 +191,47 @@ rust_static_library("http_chunked_decoder_rust") {
   allow_unsafe = true
 }
 
-component("net") {
+jumbo_component("net") {
+  jumbo_excluded_sources = []
+  if (is_mingw) {
+    # Keep namespace, macro and header-order collisions in separate units.
+    jumbo_excluded_sources = [
+      "base/ip_endpoint.cc",
+      "base/network_interfaces_win.cc",
+      "cert/internal/system_trust_store.cc",
+      "cert/internal/trust_store_win.cc",
+      "cert/x509_util_win.cc",
+      "device_bound_sessions/session_binding_utils.cc",
+      "disk_cache/sql/sql_persistent_store_backend.cc",
+      "filter/gzip_source_stream.cc",
+      "http/http_cache.cc",
+      "http/http_cache_transaction.cc",
+      "http/http_proxy_connect_job.cc",
+      "http/http_stream_factory_job.cc",
+      "http/http_stream_factory_job_controller.cc",
+      "http/transport_security_persister.cc",
+      "proxy_resolution/proxy_config_service.cc",
+      "proxy_resolution/win/dhcp_pac_file_fetcher_win.cc",
+      "quic/quic_chromium_client_stream.cc",
+      "quic/quic_session_pool.cc",
+      "reporting/reporting_header_parser.cc",
+      "reporting/reporting_service.cc",
+      "socket/delayed_stream_socket.cc",
+      "socket/tls_stream_attempt.cc",
+      "socket/transport_connect_job.cc",
+      "spdy/spdy_stream.cc",
+      "ssl/client_cert_store_win.cc",
+      "ssl/ssl_platform_key_win.cc",
+      "third_party/mozilla_win/cert/win_util.cc",
+      "url_request/url_request_error_job.cc",
+      "url_request/url_request_http_job.cc",
+      "url_request/url_request_job.cc",
+      "url_request/url_request_redirect_job.cc",
+      "websockets/websocket_frame.cc",
+      "websockets/websocket_http3_handshake_stream.cc",
+    ]
+  }
+
   sources = [
     "base/address_family.cc",
     "base/address_family.h",

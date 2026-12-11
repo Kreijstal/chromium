@@ -5,7 +5,8 @@
 declare_args() {
   # If true, use a jumbo build (files compiled together) to speed up
   # compilation.
-  use_jumbo_build = false
+  # MinGW builds repeatedly parse the large Chromium headers on small runners.
+  use_jumbo_build = is_mingw
 
   # A list of build targets to exclude from jumbo builds, for optimal
   # round trip time when frequently changing a set of cpp files. The
@@ -37,6 +38,13 @@ declare_args() {
   # high and low-core build performance. -1 means do the default which
   # varies depending on whether goma is enabled.
   jumbo_file_merge_limit = -1
+  if (is_mingw) {
+    if (is_clang) {
+      jumbo_file_merge_limit = 20
+    } else {
+      jumbo_file_merge_limit = 50
+    }
+  }
 }
 
 # Normal builds benefit from lots of jumbification
@@ -166,12 +174,12 @@ template("internal_jumbo_target") {
     action(merge_action_name) {
       script = "//build/config/merge_for_jumbo.py"
       response_file_contents = [ "--inputs" ]
-      response_file_contents += rebase_path(sources_in_jumbo_files, root_build_dir)
+      response_file_contents +=
+          rebase_path(sources_in_jumbo_files, root_build_dir)
       response_file_contents += [ "--outputs" ]
       outputs = jumbo_files
       response_file_contents += rebase_path(outputs, root_build_dir)
       args = [ "--param-list={{response_file_name}}" ]
-
 
       # For the "gn analyze" step to work, gn needs to know about the
       # original source files. They can't be in |sources| because then

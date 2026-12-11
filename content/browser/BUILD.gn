@@ -6,6 +6,7 @@ import("//base/allocator/partition_allocator/partition_alloc.gni")
 import("//build/buildflag_header.gni")
 import("//build/config/compiler/pgo/pgo.gni")
 import("//build/config/features.gni")
+import("//build/config/jumbo.gni")
 import("//build/config/linux/pangocairo/pangocairo.gni")
 import("//build/config/ozone.gni")
 import("//build/config/ui.gni")
@@ -110,7 +111,39 @@ if (is_ios) {
   import("//build/config/apple/mobile_config.gni")  # For `target_platform`
 }
 
-source_set("browser") {
+jumbo_source_set("browser") {
+  jumbo_excluded_sources = []
+  if (is_mingw) {
+    # Keep namespace, macro and header-order collisions in separate units.
+    jumbo_excluded_sources = [
+      "devtools/protocol/fedcm_handler.cc",
+      "devtools/protocol/page_handler.cc",
+      "devtools/protocol/webauthn_handler.cc",
+      "file_system_access/features.cc",
+      "file_system_access/file_system_access_watcher_manager.cc",
+      "file_system_access/file_system_chooser.cc",
+      "find_request_manager.cc",
+      "generic_sensor/frame_sensor_provider_proxy.cc",
+      "geolocation/geolocation_service_impl.cc",
+      "media/capture/desktop_capture_device.cc",
+      "preloading/prefetch/prefetch_url_loader_interceptor.cc",
+      "preloading/prerender/prerender_no_vary_search_commit_deferring_condition.cc",
+      "preloading/prerender/prerender_no_vary_search_hint_commit_deferring_condition.cc",
+      "renderer_host/media/in_process_video_capture_device_launcher.cc",
+      "renderer_host/media/media_stream_manager.cc",
+      "renderer_host/media/media_stream_power_logger.cc",
+      "renderer_host/media/render_frame_audio_input_stream_factory.cc",
+      "renderer_host/render_frame_host_impl.cc",
+      "renderer_host/render_widget_host_view_aura.cc",
+      "security/dip/document_isolation_policy_reporter.cc",
+      "webid/delegation/sd_jwt.cc",
+      "webid/network_request_manager.cc",
+      "webid/request_handler.cc",
+      "webrtc/webrtc_internals.cc",
+      "webui/web_ui_data_source_impl.cc",
+    ]
+  }
+
   # Only the public target should depend on this. All other targets (even
   # internal content ones) should depend on the public one.
   visibility = [
@@ -3047,7 +3080,6 @@ source_set("browser") {
         "haptics/haptics_manager_impl_win.cc",
         "haptics/haptics_manager_impl_win.h",
         "haptics/haptics_waveforms_statics3_win.h",
-        "renderer_host/legacy_render_widget_host_win.cc",
         "installedapp/fetch_related_win_apps_task.cc",
         "installedapp/fetch_related_win_apps_task.h",
         "installedapp/native_win_app_fetcher.h",
@@ -3061,6 +3093,7 @@ source_set("browser") {
         "renderer_host/input/stylus_handwriting_callback_sink_win.h",
         "renderer_host/input/stylus_handwriting_controller_win.cc",
         "renderer_host/input/stylus_handwriting_controller_win.h",
+        "renderer_host/legacy_render_widget_host_win.cc",
         "speech/tts_win.cc",
       ]
     }
@@ -3100,7 +3133,7 @@ source_set("browser") {
     }
 
     if (is_qtwebengine) {
-       sources -= [ "accessibility/browser_accessibility_state_impl_win.cc" ]
+      sources -= [ "accessibility/browser_accessibility_state_impl_win.cc" ]
     }
   }
 
