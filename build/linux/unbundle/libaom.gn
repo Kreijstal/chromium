@@ -32,3 +32,20 @@ source_set("libaom") {
   deps = [ ":aom_shim" ]
   public_configs = [ ":system_aom" ]
 }
+
+pkg_config("system_aom_av1_rc") {
+  packages = [ "aom_av1_rc" ]
+}
+
+shim_headers("aom_av1_rc_shim") {
+  root_path = "source/libaom/av1"
+  prefix = "aom_av1_rc/"
+  headers = [ "ratectrl_rtc.h" ]
+}
+
+# libaom builds its RTC rate controller as a separate library.
+source_set("libaomrc") {
+  deps = [ ":aom_av1_rc_shim" ]
+  public_configs = [ ":system_aom_av1_rc" ]
+  public_deps = [ ":libaom" ]
+}
