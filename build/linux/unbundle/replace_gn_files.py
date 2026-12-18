@@ -57,6 +57,7 @@ REPLACEMENTS = {
     'libpng': 'third_party/libpng/BUILD.gn',
     'libusb': 'third_party/libusb/BUILD.gn',
     'libvpx': 'third_party/libvpx/BUILD.gn',
+    'libwebm': 'third_party/libwebm/BUILD.gn',
     'libwebp': 'third_party/libwebp/BUILD.gn',
     'libxml': 'third_party/libxml/BUILD.gn',
     'libXNVCtrl': 'third_party/angle/src/third_party/libXNVCtrl/BUILD.gn',
