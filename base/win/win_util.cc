@@ -213,7 +213,8 @@ bool* GetRegisteredWithManagementStateStorage() {
 
   return &state;
 #else
-  return nullptr;
+  static bool state = false;
+  return &state;
 #endif
 }
 
