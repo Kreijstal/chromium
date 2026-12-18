@@ -342,10 +342,15 @@ component("gpu") {
       "//gpu/ipc/common",
       "//media/base/win:color_space_util_win",
       "//third_party/angle:includes",
-      "//third_party/libaom:libaomrc",
-      "//third_party/libvpx:libvpxrc",
       "//ui/display",
     ]
+    if (!is_mingw) {
+      # Only the encoders MinGW leaves out use the rate controllers.
+      deps += [
+        "//third_party/libaom:libaomrc",
+        "//third_party/libvpx:libvpxrc",
+      ]
+    }
     if (is_msvc) {
       libs += [
         "d3d9.lib",
