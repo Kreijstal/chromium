@@ -1,0 +1,24 @@
+# Copyright 2026 The Chromium Authors
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+import("//build/config/linux/pkg_config.gni")
+import("//build/shim_headers.gni")
+
+pkg_config("libzip_config") {
+  packages = [ "libzip" ]
+}
+
+shim_headers("libzip_shim") {
+  root_path = "src/lib"
+  headers = [ "zip.h" ]
+}
+
+source_set("libzip_public_headers") {
+  public_configs = [ ":libzip_config" ]
+  public_deps = [ ":libzip_shim" ]
+}
+
+source_set("libzip") {
+  public_deps = [ ":libzip_public_headers" ]
+}
