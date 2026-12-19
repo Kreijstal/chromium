@@ -1114,6 +1114,8 @@ jumbo_component("base") {
 
   jumbo_excluded_sources = [
       "logging.cc",
+      # Both define an anonymous ThreadLocalData.
+      "sampling_heap_profiler/sampling_heap_profiler.cc",
   ]
 
   if (is_linux || is_chromeos) {
