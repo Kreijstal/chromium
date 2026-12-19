@@ -70,6 +70,7 @@ REPLACEMENTS = {
     're2': 'third_party/re2/BUILD.gn',
     'simdutf': 'third_party/simdutf/BUILD.gn',
     'snappy': 'third_party/snappy/BUILD.gn',
+    'swiftshader-vulkan': 'third_party/swiftshader/src/Vulkan/BUILD.gn',
     # Use system libSPIRV-Tools in Swiftshader.
     # These two shims MUST be used together.
     'swiftshader-SPIRV-Headers': 'third_party/swiftshader/third_party/SPIRV-Headers/BUILD.gn',

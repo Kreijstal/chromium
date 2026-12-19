@@ -369,7 +369,8 @@ component("gl") {
         "//third_party/angle:libGLESv2",
       ]
     }
-    if (angle_shared_libvulkan && !is_chromeos) {
+    # MinGW uses the system Vulkan loader.
+    if (angle_shared_libvulkan && !is_chromeos && !is_mingw) {
       data_deps += [ "//third_party/vulkan-loader/src:libvulkan" ]
     }
   }
