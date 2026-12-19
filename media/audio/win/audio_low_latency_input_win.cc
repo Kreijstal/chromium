@@ -9,7 +9,44 @@
 #include <mmdeviceapi.h>
 
 #include <audioclient.h>
+#if __has_include(<audioclientactivationparams.h>)
 #include <audioclientactivationparams.h>
+#else
+// mingw-w64 lacks this Windows SDK header; same layout.
+typedef enum AUDIOCLIENT_ACTIVATION_TYPE {
+  AUDIOCLIENT_ACTIVATION_TYPE_DEFAULT = 0,
+  AUDIOCLIENT_ACTIVATION_TYPE_PROCESS_LOOPBACK = 1,
+} AUDIOCLIENT_ACTIVATION_TYPE;
+typedef enum PROCESS_LOOPBACK_MODE {
+  PROCESS_LOOPBACK_MODE_INCLUDE_TARGET_PROCESS_TREE = 0,
+  PROCESS_LOOPBACK_MODE_EXCLUDE_TARGET_PROCESS_TREE = 1,
+} PROCESS_LOOPBACK_MODE;
+typedef struct AUDIOCLIENT_PROCESS_LOOPBACK_PARAMS {
+  DWORD TargetProcessId;
+  PROCESS_LOOPBACK_MODE ProcessLoopbackMode;
+} AUDIOCLIENT_PROCESS_LOOPBACK_PARAMS;
+typedef struct AUDIOCLIENT_ACTIVATION_PARAMS {
+  AUDIOCLIENT_ACTIVATION_TYPE ActivationType;
+  union {
+    AUDIOCLIENT_PROCESS_LOOPBACK_PARAMS ProcessLoopbackParams;
+  };
+} AUDIOCLIENT_ACTIVATION_PARAMS;
+#define VIRTUAL_AUDIO_DEVICE_PROCESS_LOOPBACK L"VAD\\Process_Loopback"
+#endif
+
+#if defined(__MINGW32__)
+#include <atomic>
+// Not in mingw-w64's audioclient.h.
+MIDL_INTERFACE("f4ae25b5-aaa3-437d-b6b3-dbbe2d0e9549")
+IAcousticEchoCancellationControl : public IUnknown {
+ public:
+  virtual HRESULT STDMETHODCALLTYPE
+  SetEchoCancellationRenderEndpoint(LPCWSTR endpoint_id) = 0;
+};
+__CRT_UUID_DECL(IAcousticEchoCancellationControl,
+                0xf4ae25b5, 0xaaa3, 0x437d, 0xb6, 0xb3, 0xdb, 0xbe, 0x2d,
+                0x0e, 0x95, 0x49)
+#endif
 #include <combaseapi.h>
 #include <ksmedia.h>
 #include <propkey.h>
@@ -565,6 +602,44 @@ class WASAPIAudioInputStream::EchoCancellationConfig {
 
 // Helper class to synchronously wait for the activation of an audio client
 // during a call to ActivateAudioInterfaceAsync.
+#if defined(__MINGW32__)
+// mingw-w64 has no WRL RuntimeClass; implement an agile IUnknown directly.
+class WASAPIAudioInputStream::AudioClientActivationHandler
+    : public IActivateAudioInterfaceCompletionHandler,
+      public IAgileObject {
+ public:
+  friend class FakeWinWASAPIEnvironment;
+
+  AudioClientActivationHandler() = default;
+  virtual ~AudioClientActivationHandler() = default;
+
+  IFACEMETHODIMP QueryInterface(REFIID riid, void** object) override {
+    if (riid == __uuidof(IUnknown) ||
+        riid == __uuidof(IActivateAudioInterfaceCompletionHandler)) {
+      *object = static_cast<IActivateAudioInterfaceCompletionHandler*>(this);
+    } else if (riid == __uuidof(IAgileObject)) {
+      *object = static_cast<IAgileObject*>(this);
+    } else {
+      *object = nullptr;
+      return E_NOINTERFACE;
+    }
+    AddRef();
+    return S_OK;
+  }
+  IFACEMETHODIMP_(ULONG) AddRef() override { return ++ref_count_; }
+  IFACEMETHODIMP_(ULONG) Release() override {
+    ULONG count = --ref_count_;
+    if (!count) {
+      delete this;
+    }
+    return count;
+  }
+
+ private:
+  std::atomic<ULONG> ref_count_{0};
+
+ public:
+#else
 class WASAPIAudioInputStream::AudioClientActivationHandler
     : public Microsoft::WRL::RuntimeClass<
           Microsoft::WRL::RuntimeClassFlags<Microsoft::WRL::ClassicCom>,
@@ -575,6 +650,7 @@ class WASAPIAudioInputStream::AudioClientActivationHandler
 
   AudioClientActivationHandler() = default;
   ~AudioClientActivationHandler() override = default;
+#endif
 
   // When called, returns only after the activation is completed.
   HRESULT WaitAndGetAudioClient(ComPtr<IAudioClient>* audio_client,
@@ -1727,7 +1803,11 @@ HRESULT WASAPIAudioInputStream::ActivateAudioClientInterface() {
   TRACE_EVENT("audio", "AudioClientActivation");
   base::ElapsedTimer timer;
   ComPtr<AudioClientActivationHandler> completion_handler =
+#if defined(__MINGW32__)
+      new AudioClientActivationHandler();
+#else
       Microsoft::WRL::Make<AudioClientActivationHandler>();
+#endif
   ComPtr<IActivateAudioInterfaceAsyncOperation> async_op;
   HRESULT hr = GetActivateAudioInterfaceAsyncCallback().Run(
       VIRTUAL_AUDIO_DEVICE_PROCESS_LOOPBACK, __uuidof(IAudioClient),

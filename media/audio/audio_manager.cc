@@ -19,7 +19,6 @@
 #include "base/trace_event/trace_event.h"
 #include "build/build_config.h"
 #include "media/audio/fake_audio_log_factory.h"
-#include "media/audio/fake_audio_manager.h"
 #include "media/base/media_switches.h"
 #include "third_party/perfetto/include/perfetto/tracing/track.h"
 
@@ -109,14 +108,8 @@ AudioManager::~AudioManager() {
 std::unique_ptr<AudioManager> AudioManager::Create(
     std::unique_ptr<AudioThread> audio_thread,
     AudioLogFactory* audio_log_factory) {
-#if BUILDFLAG(IS_MINGW)
-  // The WASAPI backend is not built on MinGW; use the silent fake backend.
-  std::unique_ptr<AudioManager> manager = std::make_unique<FakeAudioManager>(
-      std::move(audio_thread), audio_log_factory);
-#else
   std::unique_ptr<AudioManager> manager =
       CreateAudioManager(std::move(audio_thread), audio_log_factory);
-#endif
   manager->InitializeDebugRecording();
   return manager;
 }
