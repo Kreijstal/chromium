@@ -14,7 +14,8 @@ namespace {
 // Returns which physical edges have overflow for a grid-lanes container.
 // `fill-reverse` flips the stacking-axis overflow and `track-reverse` flips
 // the grid-axis overflow.
-LogicalToPhysical<bool> GetOverflowConverter(const ComputedStyle& style) {
+LogicalToPhysical<bool> GetGridLanesOverflowConverter(
+    const ComputedStyle& style) {
   const bool is_fill_reverse = style.IsReverseGridLanesFillDirection();
   const bool is_track_reverse = style.IsReverseGridLanesTrackDirection();
   const bool is_for_columns =
@@ -99,12 +100,12 @@ void LayoutGridLanes::StyleDidChange(
 
 bool LayoutGridLanes::HasTopOverflow() const {
   NOT_DESTROYED();
-  return GetOverflowConverter(Style()).Top();
+  return GetGridLanesOverflowConverter(Style()).Top();
 }
 
 bool LayoutGridLanes::HasLeftOverflow() const {
   NOT_DESTROYED();
-  return GetOverflowConverter(Style()).Left();
+  return GetGridLanesOverflowConverter(Style()).Left();
 }
 
 const GridLayoutData* LayoutGridLanes::LayoutData() const {
