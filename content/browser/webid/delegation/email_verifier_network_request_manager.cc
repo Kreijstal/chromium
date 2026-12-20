@@ -32,7 +32,7 @@ namespace content::webid {
 
 namespace {
 // Path to find the well-known file for email verification.
-constexpr char kWellKnownPath[] = "/.well-known/email-verification";
+constexpr char kEmailWellKnownPath[] = "/.well-known/email-verification";
 
 // Well-known file JSON keys
 constexpr char kIssuerKey[] = "issuer";
@@ -41,9 +41,9 @@ constexpr char kJwksUriKey[] = "jwks_uri";
 constexpr char kSigningAlgValuesSupportedKey[] = "signing_alg_values_supported";
 
 // Shared between the well-known files and config files
-constexpr char kIssuanceTokenKey[] = "issuance_token";
+constexpr char kEmailIssuanceTokenKey[] = "issuance_token";
 
-void OnWellKnownParsed(
+void OnEmailWellKnownParsed(
     EmailVerifierNetworkRequestManager::FetchWellKnownCallback callback,
     const GURL& well_known_url,
     FetchStatus fetch_status,
@@ -96,7 +96,7 @@ void OnWellKnownParsed(
                           std::move(well_known));
 }
 
-void OnTokenRequestParsed(
+void OnEmailTokenRequestParsed(
     EmailVerifierNetworkRequestManager::TokenRequestCallback callback,
     FetchStatus fetch_status,
     std::optional<base::DictValue> result) {
@@ -108,7 +108,8 @@ void OnTokenRequestParsed(
     return;
   }
 
-  const std::string* issuance_token = result->FindString(kIssuanceTokenKey);
+  const std::string* issuance_token =
+      result->FindString(kEmailIssuanceTokenKey);
 
   if (issuance_token) {
     token_result.token = base::Value(*issuance_token);
@@ -202,12 +203,12 @@ void EmailVerifierNetworkRequestManager::FetchWellKnown(
     const GURL& provider,
     FetchWellKnownCallback callback) {
   GURL::Replacements replacements;
-  replacements.SetPathStr(kWellKnownPath);
+  replacements.SetPathStr(kEmailWellKnownPath);
   GURL well_known_url = provider.ReplaceComponents(replacements);
 
   DownloadAndParseUncredentialedUrl(
-      well_known_url,
-      base::BindOnce(&OnWellKnownParsed, std::move(callback), well_known_url));
+      well_known_url, base::BindOnce(&OnEmailWellKnownParsed,
+                                     std::move(callback), well_known_url));
 }
 
 void EmailVerifierNetworkRequestManager::SendTokenRequest(
@@ -223,7 +224,7 @@ void EmailVerifierNetworkRequestManager::SendTokenRequest(
 
   DownloadJsonAndParse(
       std::move(resource_request), post_data,
-      base::BindOnce(&OnTokenRequestParsed, std::move(callback)),
+      base::BindOnce(&OnEmailTokenRequestParsed, std::move(callback)),
       /*allow_http_error_results=*/false,
       /*content_type=*/"application/json");
 }

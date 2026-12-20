@@ -21,7 +21,7 @@ void CreateFactoryInstance() {
   CHECK(!factory_instance, base::NotFatalUntil::M159);
   // Setup static reserved handles and their mapping to specific paths.
   gpu::GpuDiskCacheFactory::HandleToPathMap handle_to_path_map;
-  if (features::IsShaderDiskCacheEnabled(
+  if (::features::IsShaderDiskCacheEnabled(
           base::CommandLine::ForCurrentProcess())) {
     base::FilePath compositor_cache_dir =
         GetContentClient()->browser()->GetShaderDiskCacheDirectory();

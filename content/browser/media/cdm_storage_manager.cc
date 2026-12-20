@@ -19,7 +19,7 @@ namespace content {
 
 namespace {
 
-const char kUmaPrefix[] = "Media.EME.CdmStorageManager.";
+const char kCdmStorageManagerUmaPrefix[] = "Media.EME.CdmStorageManager.";
 
 const char kWriteFileError[] = "WriteFileError.";
 const char kReadFileError[] = "ReadFileError.";
@@ -223,8 +223,9 @@ void CdmStorageManager::DidWriteFile(base::OnceCallback<void(bool)> callback,
 
 void CdmStorageManager::ReportDatabaseOpenError(CdmStorageOpenError error) {
   // General Errors without distinguishing incognito or not.
-  base::UmaHistogramEnumeration(
-      std::string{kUmaPrefix} + std::string{kDatabaseOpenErrorNoPeriod}, error);
+  base::UmaHistogramEnumeration(std::string{kCdmStorageManagerUmaPrefix} +
+                                    std::string{kDatabaseOpenErrorNoPeriod},
+                                error);
 
   // Histogram split by incognito and non-incognito.
   base::UmaHistogramEnumeration(

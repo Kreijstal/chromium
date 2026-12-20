@@ -83,7 +83,7 @@ bool IsIndependentSubframeZoomEnabled() {
   // only return true here if some feature that requires subframe zoom is also
   // enabled.
   return base::FeatureList::IsEnabled(kSubframeZoom) &&
-         (base::FeatureList::IsEnabled(features::kGuestViewMPArch) ||
+         (base::FeatureList::IsEnabled(::features::kGuestViewMPArch) ||
           GetContentClient()->browser()->ShouldEnableSubframeZoom());
 }
 

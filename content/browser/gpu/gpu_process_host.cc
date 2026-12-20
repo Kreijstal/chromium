@@ -562,8 +562,8 @@ void BindDiscardableMemoryReceiverOnUI(
 // src/content/browser/browser_main_loop.cc once the persistent cache is used
 // for all cache types.
 void InitGpuPersistentCacheFileFactoryOnce() {
-  if ((features::SkiaGraphiteUsesPersistentCache() ||
-       base::FeatureList::IsEnabled(features::kGpuPersistentCache)) &&
+  if ((::features::SkiaGraphiteUsesPersistentCache() ||
+       base::FeatureList::IsEnabled(::features::kGpuPersistentCache)) &&
       !viz::PersistentCacheSandboxedFileFactory::GetInstance()) {
     base::FilePath cache_root_dir =
         GetContentClient()->browser()->GetGPUPersistentCacheDirectory();
@@ -977,7 +977,7 @@ bool GpuProcessHost::Init() {
       viz_main_pending_remote.InitWithNewPipeAndPassReceiver());
   viz::GpuHostImpl::InitParams params;
   params.restart_id = host_id_;
-  params.disable_gpu_shader_disk_cache = !features::IsShaderDiskCacheEnabled(
+  params.disable_gpu_shader_disk_cache = !::features::IsShaderDiskCacheEnabled(
       base::CommandLine::ForCurrentProcess());
   params.product = GetContentClient()->browser()->GetProduct();
   params.deadline_to_synchronize_surfaces =
@@ -1015,7 +1015,7 @@ void GpuProcessHost::OnProcessLaunched() {
     gpu_host_->SetProcessId(process_id_);
 
 #if BUILDFLAG(IS_MAC)
-    if (base::FeatureList::IsEnabled(features::kAdjustGpuProcessPriority)) {
+    if (base::FeatureList::IsEnabled(::features::kAdjustGpuProcessPriority)) {
       browser_child_process_backgrounded_bridge_ =
           std::make_unique<BrowserChildProcessBackgroundedBridge>(
               process_.get());
@@ -1317,7 +1317,7 @@ bool GpuProcessHost::LaunchGpuProcess() {
                                          : ChildProcessHost::CHILD_NORMAL;
 #elif BUILDFLAG(IS_MAC)
   int child_flags =
-      features::IsSwiftShaderAllowed(base::CommandLine::ForCurrentProcess())
+      ::features::IsSwiftShaderAllowed(base::CommandLine::ForCurrentProcess())
           ? ChildProcessHost::CHILD_GPU
           : ChildProcessHost::CHILD_NORMAL;
 #else
