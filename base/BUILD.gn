@@ -2121,6 +2121,12 @@ jumbo_component("base") {
         "win/vector.h",
       ]
 
+      # These files collide with other base sources in MinGW jumbo builds.
+      jumbo_excluded_sources += [
+        "task/single_thread_task_runner.cc",
+        "threading/platform_thread_metrics_win.cc",
+      ]
+
       defines += [
         "STRSAFE_NO_DEPRECATE",
         "__STRSAFE__NO_INLINE",
