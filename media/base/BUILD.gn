@@ -466,7 +466,10 @@ source_set("base") {
       "libaom_thread_wrapper.cc",
       "libaom_thread_wrapper.h",
     ]
-    deps += [ "//third_party/libaom" ]
+    deps += [
+      "//third_party/libaom",
+      "//third_party/libaom:libaom_buildflags",
+    ]
   }
 
   if (is_mac) {

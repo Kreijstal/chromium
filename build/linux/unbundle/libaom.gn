@@ -5,7 +5,10 @@ import("//third_party/libaom/options.gni")
 
 buildflag_header("libaom_buildflags") {
   header = "libaom_buildflags.h"
-  flags = [ "ENABLE_LIBAOM=$enable_libaom" ]
+  flags = [
+    "ENABLE_LIBAOM=$enable_libaom",
+    "LIBAOM_HAS_WORKER_INTERFACE=false",
+  ]
 }
 
 pkg_config("system_aom") {

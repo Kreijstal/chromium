@@ -11,6 +11,14 @@ import("//third_party/libaom/libaom_test_srcs.gni")
 import("//third_party/libaom/options.gni")
 import("//third_party/nasm/nasm_assemble.gni")
 
+buildflag_header("libaom_buildflags") {
+  header = "libaom_buildflags.h"
+  flags = [
+    "ENABLE_LIBAOM=$enable_libaom",
+    "LIBAOM_HAS_WORKER_INTERFACE=true",
+  ]
+}
+
 # Sets the architecture name for building libaom.
 if (current_cpu == "x86") {
   cpu_arch_full = "ia32"
