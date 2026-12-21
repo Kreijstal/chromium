@@ -236,6 +236,17 @@ template("internal_jumbo_target") {
         include_dirs = invoker.include_dirs
       }
       include_dirs += [ root_build_dir ]
+
+      # GCC can use over 8 GiB for one of these merged units. Share the
+      # memory-based link pool so large compiles and links do not overlap
+      # on small Windows builders. Other targets keep normal parallelism.
+      if (is_mingw && !is_clang && !defined(invoker.pool)) {
+        _label = get_label_info(":$target_name", "label_no_toolchain")
+        if (_label == "//content/browser:browser" ||
+            _label == "//third_party/blink/renderer/core:core") {
+          pool = "//build/toolchain:link_pool($default_toolchain)"
+        }
+      }
     }
     forward_variables_from(invoker, "*", variables_to_not_forward)
   }
