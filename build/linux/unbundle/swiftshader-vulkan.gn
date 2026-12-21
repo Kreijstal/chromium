@@ -2,31 +2,10 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-import("vulkan.gni")
-
-declare_args() {
-  # The system vk_swiftshader library, relative to the ICD file in
-  # $root_out_dir.
-  swiftshader_system_library_path = ""
+# MinGW ANGLE resolves the installed ICD relative to its module. The
+# SwiftShader package owns both the manifest and the driver.
+group("icd_file") {
 }
-
-assert(swiftshader_system_library_path != "",
-       "set swiftshader_system_library_path to the system vk_swiftshader")
 
 group("swiftshader_libvulkan") {
-}
-
-# ANGLE looks for the ICD file next to itself.
-action("icd_file") {
-  script = "write_icd_json.py"
-  inputs = [ swiftshader_icd_file_name ]
-  outputs = [ "$root_out_dir/$swiftshader_icd_file_name" ]
-  args = [
-    "--input",
-    rebase_path(swiftshader_icd_file_name, root_build_dir),
-    "--output",
-    rebase_path(outputs[0], root_build_dir),
-    "--library_path",
-    swiftshader_system_library_path,
-  ]
 }
