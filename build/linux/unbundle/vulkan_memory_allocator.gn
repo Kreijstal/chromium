@@ -1,7 +1,22 @@
 config("vulkan_memory_allocator_config") {
-  libs = [ "VulkanMemoryAllocator" ]
+  if (is_mingw) {
+    # MSYS2 packages the header. The MinGW recipes forward both ANGLE's
+    # <vk_mem_alloc.h> and vma.cpp's "include/vk_mem_alloc.h" to it.
+    include_dirs = [ "include" ]
+    defines = [
+      "VMA_DYNAMIC_VULKAN_FUNCTIONS=0",
+      "VMA_STATIC_VULKAN_FUNCTIONS=0",
+      "VMA_USE_STL_CONTAINERS=1",
+    ]
+  } else {
+    libs = [ "VulkanMemoryAllocator" ]
+  }
 }
 
 source_set("vulkan_memory_allocator") {
+  if (is_mingw) {
+    sources = [ "vma.cpp" ]
+    deps = [ "//third_party/vulkan-headers/src:vulkan_headers" ]
+  }
   public_configs = [ ":vulkan_memory_allocator_config" ]
 }
