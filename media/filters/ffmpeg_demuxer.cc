@@ -125,7 +125,7 @@ static base::TimeDelta ExtractStartTime(AVStream* stream) {
       stream->codecpar->codec_id != AV_CODEC_ID_HEVC &&
       stream->codecpar->codec_id != AV_CODEC_ID_H264 &&
       stream->codecpar->codec_id != AV_CODEC_ID_MPEG4 &&
-      stream->codecpar->codec_id != AV_CODEC_ID_AV2) {
+      stream->codecpar->codec_id != VideoCodecToCodecID(VideoCodec::kAV2)) {
     const base::TimeDelta first_pts =
         ConvertFromTimeBase(stream->time_base, av_stream_get_first_dts(stream));
     if (first_pts < start_time)

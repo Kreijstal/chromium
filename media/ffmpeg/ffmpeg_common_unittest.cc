@@ -447,7 +447,7 @@ ScopedAVFormatContext CreateAv2TestFormatContext(
   ScopedAVFormatContext format_context(avformat_alloc_context());
   AVStream* stream = avformat_new_stream(format_context.get(), nullptr);
   stream->codecpar->codec_type = AVMEDIA_TYPE_VIDEO;
-  stream->codecpar->codec_id = AV_CODEC_ID_AV2;
+  stream->codecpar->codec_id = VideoCodecToCodecID(VideoCodec::kAV2);
   stream->codecpar->codec_tag = codec_tag;
   stream->codecpar->format = AV_PIX_FMT_YUV420P10LE;
   stream->codecpar->width = width;

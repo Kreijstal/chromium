@@ -431,7 +431,7 @@ UNICODE_STRING* AnsiToUnicode(const char* string) {
       ansi_string.MaximumLength * sizeof(wchar_t) + sizeof(UNICODE_STRING);
 
   UNICODE_STRING* out_string =
-      reinterpret_cast<UNICODE_STRING*>(new char[name_bytes]);
+      static_cast<UNICODE_STRING*>(::operator new(name_bytes, NT_ALLOC));
   if (!out_string)
     return nullptr;
 
@@ -513,8 +513,8 @@ UNICODE_STRING* GetBackingFilePath(PVOID address) {
   SIZE_T buffer_bytes = MAX_PATH * 2;
 
   for (;;) {
-    MEMORY_SECTION_NAME* section_name = reinterpret_cast<MEMORY_SECTION_NAME*>(
-        new char[buffer_bytes]);
+    MEMORY_SECTION_NAME* section_name = static_cast<MEMORY_SECTION_NAME*>(
+        ::operator new(buffer_bytes, NT_ALLOC));
 
     if (!section_name)
       return nullptr;
@@ -568,7 +568,8 @@ UNICODE_STRING* ExtractModuleName(const UNICODE_STRING* module_path) {
   // Because module_path is a UNICODE_STRING, size_bytes will be small enough
   // to make the static_cast below safe.
   DCHECK_NT(UINT16_MAX > size_bytes);
-  char* str_buffer = new char[size_bytes + sizeof(UNICODE_STRING)];
+  char* str_buffer = static_cast<char*>(
+      ::operator new(size_bytes + sizeof(UNICODE_STRING), NT_ALLOC));
   if (!str_buffer)
     return nullptr;
 

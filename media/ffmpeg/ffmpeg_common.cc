@@ -242,9 +242,11 @@ static VideoCodec CodecIDToVideoCodec(AVCodecID codec_id) {
       return VideoCodec::kVP9;
     case AV_CODEC_ID_AV1:
       return VideoCodec::kAV1;
-    case AV_CODEC_ID_AV2:
-      return VideoCodec::kAV2;
     default:
+      if (codec_id != AV_CODEC_ID_NONE &&
+          codec_id == VideoCodecToCodecID(VideoCodec::kAV2)) {
+        return VideoCodec::kAV2;
+      }
       DVLOG(1) << "Unknown video CodecID: " << codec_id;
   }
   return VideoCodec::kUnknown;
@@ -268,8 +270,11 @@ AVCodecID VideoCodecToCodecID(VideoCodec video_codec) {
       return AV_CODEC_ID_VP9;
     case VideoCodec::kAV1:
       return AV_CODEC_ID_AV1;
-    case VideoCodec::kAV2:
-      return AV_CODEC_ID_AV2;
+    case VideoCodec::kAV2: {
+      // System FFmpeg may predate AV2. Use the linked library's ID.
+      const AVCodecDescriptor* av2 = avcodec_descriptor_get_by_name("av2");
+      return av2 ? av2->id : AV_CODEC_ID_NONE;
+    }
     default:
       DVLOG(1) << "Unknown VideoCodec: " << video_codec;
   }
@@ -357,6 +362,7 @@ SampleFormat AVSampleFormatToSampleFormat(AVSampleFormat sample_format,
         case AV_CODEC_ID_PCM_F32LE:
           return kSampleFormatF32;
         default:
+          break;
       }
       DVLOG(1) << "Unknown AVSampleFormat: " << sample_format;
   }
@@ -797,7 +803,7 @@ bool AVStreamToVideoDecoderConfig(const AVStream* stream,
     // TODO(hubbe): Skip this inference for all codecs.
     if (codec_context->codec_id != AV_CODEC_ID_VP9 &&
         codec_context->codec_id != AV_CODEC_ID_AV1 &&
-        codec_context->codec_id != AV_CODEC_ID_AV2) {
+        codec != VideoCodec::kAV2) {
       // Otherwise, assume that SD video is usually Rec.601, and HD is usually
       // Rec.709.
       color_space = (natural_size.height() < 720) ? VideoColorSpace::REC601()
