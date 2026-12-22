@@ -784,8 +784,10 @@ D3DImageBacking::D3DImageBacking(
     if (texture_device_can_use_d3d12_) {
       Microsoft::WRL::ComPtr<ID3D11On12Device2> d3d11on12_device;
       CHECK_EQ(texture_d3d11_device_.As(&d3d11on12_device), S_OK);
+      // MinGW declares ID3D12Device** here. WRL's ComPtrRef supports
+      // both the typed output and the Windows SDK's void**.
       CHECK_EQ(d3d11on12_device->GetD3D12Device(
-                   IID_PPV_ARGS(&texture_d3d12_device_)),
+                   __uuidof(ID3D12Device), &texture_d3d12_device_),
                S_OK);
     }
   }
