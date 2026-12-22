@@ -62,12 +62,14 @@ namespace blink {
 
 namespace {
 
+// ICU 78.3 retains the 78.2 ustrcase.cpp implementation. Keep the
+// unpaired-surrogate workaround with the system ICU as well.
 #if U_ICU_VERSION_MAJOR_NUM > 78 ||   \
     (U_ICU_VERSION_MAJOR_NUM == 78 && \
-     (U_ICU_VERSION_MINOR_NUM > 2 ||  \
-      (U_ICU_VERSION_MINOR_NUM == 2 && U_ICU_VERSION_PATCHLEVEL_NUM > 0)))
+     (U_ICU_VERSION_MINOR_NUM > 3 ||  \
+      (U_ICU_VERSION_MINOR_NUM == 3 && U_ICU_VERSION_PATCHLEVEL_NUM > 0)))
 #error \
-    "ICU has been updated past 78.2.0. Check if ICU-23485 (_cmpFold " \
+    "ICU has been updated past 78.3.0. Check if ICU-23485 (_cmpFold " \
     "surrogate rewind) is fixed; if so, remove the "                  \
     "DeprecatedEqualIgnoringCase unpaired-surrogate workaround "      \
     "(crbug.com/590586874), otherwise update this version check."
