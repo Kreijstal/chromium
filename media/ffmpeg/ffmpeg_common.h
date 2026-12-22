@@ -232,6 +232,11 @@ MEDIA_EXPORT int32_t HashCodecName(const char* codec_name);
 // Returns the list of allowed decoders for audio.
 MEDIA_EXPORT const char* GetAllowedAudioDecoders();
 
+#if BUILDFLAG(USE_SYSTEM_FFMPEG)
+// Returns a decoder for this audio codec from Chromium's allowlist, or null.
+MEDIA_EXPORT const AVCodec* FindAllowedAudioDecoder(AVCodecID id);
+#endif
+
 // Converts an FFmpeg timestamp in the given `time_base` to a `base::TimeDelta`.
 // This function is a convenience wrapper around `ConvertFromTimeBase`.
 MEDIA_EXPORT base::TimeDelta ConvertStreamTimestamp(const AVRational& time_base,

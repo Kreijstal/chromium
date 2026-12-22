@@ -4,6 +4,12 @@
 
 #include "media/ffmpeg/ffmpeg_common.h"
 
+#if BUILDFLAG(USE_SYSTEM_FFMPEG)
+extern "C" {
+#include <libavutil/avstring.h>
+}
+#endif
+
 #include "base/containers/span.h"
 #include "base/hash/sha1.h"
 #include "base/logging.h"
@@ -1184,6 +1190,22 @@ const char* GetAllowedAudioDecoders() {
 
   return kAllowedAudioCodecs.data();
 }
+
+#if BUILDFLAG(USE_SYSTEM_FFMPEG)
+const AVCodec* FindAllowedAudioDecoder(AVCodecID id) {
+  // Match whole decoder names, just like avcodec_open2's codec_whitelist.
+  // For example, MP3 can default to mp3float while Chromium enables mp3.
+  void* state = nullptr;
+  while (const AVCodec* codec = av_codec_iterate(&state)) {
+    if (codec->id == id && codec->type == AVMEDIA_TYPE_AUDIO &&
+        av_codec_is_decoder(codec) &&
+        av_match_list(codec->name, GetAllowedAudioDecoders(), ',') > 0) {
+      return codec;
+    }
+  }
+  return nullptr;
+}
+#endif
 
 base::TimeDelta ConvertStreamTimestamp(const AVRational& time_base,
                                        int64_t timestamp) {

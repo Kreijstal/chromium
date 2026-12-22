@@ -425,7 +425,11 @@ bool FFmpegAudioDecoder::ConfigureDecoder(const AudioDecoderConfig& config) {
     }
   }
 
+#if BUILDFLAG(USE_SYSTEM_FFMPEG)
+  const AVCodec* codec = FindAllowedAudioDecoder(codec_context_->codec_id);
+#else
   const AVCodec* codec = avcodec_find_decoder(codec_context_->codec_id);
+#endif
   if (!codec ||
       avcodec_open2(codec_context_.get(), codec, &codec_options) < 0) {
 #if DCHECK_ALWAYS_ON

@@ -9,7 +9,6 @@
 
 #include "base/check_op.h"
 #include "base/compiler_specific.h"
-#include "base/logging.h"
 #include "base/metrics/histogram_functions.h"
 #include "base/notreached.h"
 #include "base/numerics/safe_conversions.h"
@@ -219,30 +218,24 @@ bool FFmpegGlue::OpenContext(bool is_local_file) {
   CHECK_NE(container_, container_names::MediaContainerName::kContainerUnknown);
   LogContainer(is_local_file, container_);
 
-#if BUILDFLAG(IS_QTWEBENGINE) && BUILDFLAG(USE_SYSTEM_FFMPEG)
-  // 'avformat_find_stream_info' is not aware of the whitelisted codecs.
-  // However it respects the codecs set in the format_context.
-  // Try to force the correct codecs here at context creation.
-  // https://ffmpeg.org/doxygen/7.0/structAVFormatContext.html#a52f39351b15890ef57cc6ff0ec9ab42d
-  // https://ffmpeg.org/doxygen/7.0/structAVFormatContext.html#ae5e087f4623b907517c0f7dd8327387d
-
-  for (int i = 0; i < format_context_->nb_streams; i++) {
-    AVCodecParameters *params = format_context_->streams[i]->codecpar;
-    if (!params)
+#if BUILDFLAG(USE_SYSTEM_FFMPEG)
+  // Stream probing uses the first registered decoder by default. A system
+  // FFmpeg can register other implementations before the allowed one.
+  // AVFormatContext has one override for all audio streams.
+  const AVCodec* preferred = nullptr;
+  for (unsigned i = 0; i < format_context_->nb_streams; ++i) {
+    const AVCodecParameters* params = format_context_->streams[i]->codecpar;
+    if (!params || params->codec_type != AVMEDIA_TYPE_AUDIO) {
       continue;
-    const AVCodec* audio_codec =
-        FindDecoder(params->codec_id, GetAllowedAudioDecoders());
-    if (audio_codec) {
-      if (format_context_->audio_codec &&
-          format_context_->audio_codec != audio_codec) {
-        LOG(INFO) << "Conflicting codecs " << format_context_->audio_codec->name
-                  << ", " << audio_codec->name;
-        format_context_->audio_codec = nullptr;
-        break;
-      }
-      format_context_->audio_codec = audio_codec;
     }
+    const AVCodec* decoder = FindAllowedAudioDecoder(params->codec_id);
+    if (!decoder || (preferred && preferred != decoder)) {
+      preferred = nullptr;
+      break;
+    }
+    preferred = decoder;
   }
+  format_context_->audio_codec = preferred;
 #endif
   return true;
 }
