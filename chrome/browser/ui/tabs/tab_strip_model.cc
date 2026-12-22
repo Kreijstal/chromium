@@ -2428,6 +2428,12 @@ tab_groups::TabGroupId TabStripModel::AddToNewGroupAndNotifyImpl(
   return new_group;
 }
 
+void TabStripModel::AddToExistingGroup(std::initializer_list<int> indices,
+                                       const tab_groups::TabGroupId group,
+                                       const bool add_to_end) {
+  AddToExistingGroup(std::vector<int>(indices), group, add_to_end);
+}
+
 void TabStripModel::AddToExistingGroup(const std::vector<int> indices,
                                        const tab_groups::TabGroupId group,
                                        const bool add_to_end) {
@@ -2474,6 +2480,10 @@ void TabStripModel::AddToGroupForRestore(const std::vector<int>& indices,
   } else {
     AddToNewGroupImpl(indices, group);
   }
+}
+
+void TabStripModel::RemoveFromGroup(std::initializer_list<int> indices) {
+  RemoveFromGroup(std::vector<int>(indices));
 }
 
 void TabStripModel::RemoveFromGroup(const std::vector<int>& indices) {

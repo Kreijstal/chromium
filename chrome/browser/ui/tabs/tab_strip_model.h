@@ -727,6 +727,10 @@ class TabStripModel {
   // group will move to the end. If `add_to_end` is true, all tabs will instead
   // move to the end. This may unsplit split tabs if they are only partially
   // contained. `indices` must be sorted in ascending order.
+  // Disambiguate braced indices from vector<TabHandle>, as in AddToNewSplit.
+  void AddToExistingGroup(std::initializer_list<int> indices,
+                          const tab_groups::TabGroupId group,
+                          const bool add_to_end = false);
   void AddToExistingGroup(const std::vector<int> indices,
                           const tab_groups::TabGroupId group,
                           const bool add_to_end = false);
@@ -744,6 +748,7 @@ class TabStripModel {
   // they are in, if any. The tabs are moved out of the group if necessary.
   // This may unsplit split tabs if they are only partially contained.
   // `indices` must be sorted in ascending order.
+  void RemoveFromGroup(std::initializer_list<int> indices);
   void RemoveFromGroup(const std::vector<int>& indices);
   void RemoveFromGroup(const std::vector<tabs::TabHandle>& tabs);
 
