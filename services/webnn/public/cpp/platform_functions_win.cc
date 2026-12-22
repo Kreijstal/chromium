@@ -68,10 +68,10 @@ class PlatformFunctionsWin {
       const wchar_t* lifetime_artifact,
       CreatePackageDependencyOptions options) {
     const PACKAGE_VERSION win_min_version = {
-        .Major = min_version.major,
-        .Minor = min_version.minor,
-        .Build = min_version.build,
         .Revision = min_version.revision,
+        .Build = min_version.build,
+        .Minor = min_version.minor,
+        .Major = min_version.major,
     };
     ScopedWcharType package_dependency_id;
     HRESULT hr = try_create_package_dependency_proc_(
