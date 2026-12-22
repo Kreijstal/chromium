@@ -2303,6 +2303,13 @@ void TabStripModel::ReverseTabsInSplit(split_tabs::SplitTabId split_id) {
 }
 
 split_tabs::SplitTabId TabStripModel::AddToNewSplit(
+    std::initializer_list<int> indices,
+    split_tabs::SplitTabVisualData visual_data,
+    split_tabs::SplitTabCreatedSource source) {
+  return AddToNewSplit(std::vector<int>(indices), std::move(visual_data), source);
+}
+
+split_tabs::SplitTabId TabStripModel::AddToNewSplit(
     std::vector<int> indices,
     split_tabs::SplitTabVisualData visual_data,
     split_tabs::SplitTabCreatedSource source) {

@@ -8,6 +8,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include <initializer_list>
 #include <iterator>
 #include <map>
 #include <memory>
@@ -689,6 +690,12 @@ class TabStripModel {
   // Create a new split view with the first entry in `indices` or `tabs` (or
   // the active tab if there is only one element) as the pivot and add the rest
   // of the tabs to it. Reorders the tabs so they are contiguous.
+  // With GCC a single braced index can also match the size constructor
+  // of vector<TabHandle>. Route braced indices to the index overload.
+  split_tabs::SplitTabId AddToNewSplit(
+      std::initializer_list<int> indices,
+      split_tabs::SplitTabVisualData visual_data,
+      split_tabs::SplitTabCreatedSource source);
   split_tabs::SplitTabId AddToNewSplit(
       std::vector<int> indices,
       split_tabs::SplitTabVisualData visual_data,
