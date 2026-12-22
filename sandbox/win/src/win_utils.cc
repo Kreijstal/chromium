@@ -11,6 +11,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include <algorithm>
 #include <limits>
 #include <map>
 #include <memory>
@@ -173,7 +174,11 @@ std::wstring FilterEnvironment(
   std::wstring_view curr(env);
   while (!curr.empty()) {
     std::wstring_view key = curr.substr(0, curr.find(L'='));
-    if (std::find(to_keep.begin(), to_keep.end(), key) != to_keep.end()) {
+    // Windows environment variable names are case-insensitive. MSYS2
+    // exports PATH in uppercase, while the broker requests Path.
+    if (std::ranges::any_of(to_keep, [key](std::wstring_view name) {
+          return base::EqualsCaseInsensitiveASCII(key, name);
+        })) {
       result.append(curr).push_back('\0');
     }
     UNSAFE_BUFFERS(env += curr.size() + 1);

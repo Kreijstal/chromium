@@ -164,6 +164,11 @@ TEST(WinUtils, FilterEnvironment) {
   res = FilterEnvironment(empty, {L"B"});
   ExpectEnvironmentBlock({}, res);
 
+  // Shells may change the case of variable names. Keep the original value
+  // and do not admit unrelated variables with the same prefix.
+  res = FilterEnvironment(L"PATH=C:\\Bin\0PathExt=.EXE\0oThEr=1\0", {L"Path"});
+  ExpectEnvironmentBlock({L"PATH=C:\\Bin"}, res);
+
   // D should be ignored, but B should still appear.
   res = FilterEnvironment(a2b3c4, {L"B", L"D"});
   ExpectEnvironmentBlock({L"B=3"}, res);
