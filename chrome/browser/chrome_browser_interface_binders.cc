@@ -437,7 +437,7 @@ void BindOnDeviceSpeechRecognitionHandler(
       ->Bind(std::move(receiver));
 }
 
-#if BUILDFLAG(IS_WIN)
+#if BUILDFLAG(IS_WIN) && !defined(__MINGW32__)
 void BindMediaFoundationPreferences(
     content::RenderFrameHost* frame_host,
     mojo::PendingReceiver<media::mojom::MediaFoundationPreferences> receiver) {
@@ -663,7 +663,8 @@ void PopulateChromeFrameBinders(
   map->Add<shape_detection::mojom::TextDetection>(&BindTextDetection);
 #endif  // BUILDFLAG(ENABLE_SCREEN_AI_SERVICE)
 
-#if BUILDFLAG(IS_WIN)
+// MediaFoundationPreferencesImpl is MSVC-only in the port.
+#if BUILDFLAG(IS_WIN) && !defined(__MINGW32__)
   map->Add<media::mojom::MediaFoundationPreferences>(
       &BindMediaFoundationPreferences);
 #endif

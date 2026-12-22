@@ -16,6 +16,11 @@
 #include "base/task/bind_post_task.h"
 #include "third_party/openscreen/src/cast/streaming/remoting.pb.h"
 
+#if defined(__MINGW32__)
+// Mmr_h.h is MIDL output; GCC ignores its __declspec(uuid).
+__CRT_UUID_DECL(IMMRResponseHandler, 0x506ae701, 0xfe5d, 0x41b3, 0x8b, 0x9c, 0xd1, 0xd6, 0x37, 0x4b, 0x38, 0xd8)
+#endif
+
 namespace redirection {
 
 namespace {

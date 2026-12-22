@@ -3,9 +3,16 @@
 # found in the LICENSE file.
 
 template("shim_headers") {
+  # Qt's vendored layout expects header inputs absent in the lite release.
+  # Shared SDK consumers generate the same shims as the base producer.
+  use_qt_shim_layout = is_qtwebengine && chromium_base_sdk_gni == ""
   action_name = "gen_${target_name}"
   config_name = "${target_name}_config"
-  shim_headers_path = "${root_gen_dir}/shim_headers/${target_name}"
+  if (use_qt_shim_layout) {
+    shim_headers_path = "${root_gen_dir}"
+  } else {
+    shim_headers_path = "${root_gen_dir}/shim_headers/${target_name}"
+  }
 
   config(config_name) {
     include_dirs = [ shim_headers_path ]
@@ -28,10 +35,18 @@ template("shim_headers") {
     }
     args += invoker.headers
 
-    outputs = []
-    foreach(h, invoker.headers) {
-      outputs += [ shim_headers_path + "/" +
-                   rebase_path(invoker.root_path, "//") + "/" + h ]
+    if (use_qt_shim_layout) {
+      output_pattern = "$target_gen_dir/" + invoker.root_path + "/{{source_file_part}}"
+      outputs = process_file_template(invoker.headers,output_pattern)
+
+      input_pattern = "{{source_dir}}/" + invoker.root_path + "/{{source_file_part}}"
+      inputs = process_file_template(invoker.headers, input_pattern)
+    } else {
+      outputs = []
+      foreach(h, invoker.headers) {
+        outputs += [ shim_headers_path + "/" +
+                     rebase_path(invoker.root_path, "//") + "/" + h ]
+      }
     }
   }
 

@@ -6,6 +6,8 @@
 
 #include <windows.h>
 
+#include <prsht.h>  // cryptuiapi.h needs it on MinGW
+
 #include <cryptuiapi.h>
 #include <shellapi.h>
 

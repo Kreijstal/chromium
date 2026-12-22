@@ -35,7 +35,11 @@
 #include "base/functional/callback.h"
 #include "base/immediate_crash.h"
 #include "base/logging/logging_settings.h"
+#if defined(__MINGW32__)
+#include "base/logging/rust_logger/lib.rs.h"
+#else
 #include "base/logging/rust_logger/rust_logger.h"
+#endif
 #include "base/no_destructor.h"
 #include "base/path_service.h"
 #include "base/pending_task.h"

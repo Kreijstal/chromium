@@ -2,6 +2,7 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+import("//build/config/rust.gni")
 import("//build/rust/rust_static_library.gni")
 
 rust_static_library("rust_logger") {
@@ -40,9 +41,13 @@ rust_static_library("rust_logger") {
     crate_root,
   ]
   cxx_bindings = [ "print_rust_log.rs" ]
-  cpp_api_from_rust = {
-    target_name = "cpp_api"
-    cpp_namespace = "logging::internal"
+  if (enable_cpp_api_from_rust) {
+    cpp_api_from_rust = {
+      target_name = "cpp_api"
+      cpp_namespace = "logging::internal"
+    }
+  } else {
+    cxx_bindings += [ crate_root ]
   }
 }
 

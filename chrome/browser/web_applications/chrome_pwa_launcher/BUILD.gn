@@ -30,7 +30,10 @@ executable("chrome_pwa_launcher") {
     "//build/config/compiler:cet_shadow_stack",
     "//build/config/win:console",
   ]
-  configs += [ "//build/config/win:windowed" ]
+  configs += [
+    "//build/config/win:windowed",
+    "//build/config/win:wwinmain",
+  ]
 }
 
 source_set("util") {

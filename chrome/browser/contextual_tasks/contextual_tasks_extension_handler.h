@@ -70,6 +70,9 @@ class ContextualTasksExtensionHandler
       public PermissionPromptObserver::Observer,
       public speech::SpeechAudioLevelObserver::Observer {
  public:
+  // Two bases declare it; GCC calls the unqualified name ambiguous.
+  using GetSmartTabSharingActiveCallback =
+      composebox::mojom::PageHandler::GetSmartTabSharingActiveCallback;
   ~ContextualTasksExtensionHandler() override;
 
   void OnLensOverlayStateChanged(bool is_showing);

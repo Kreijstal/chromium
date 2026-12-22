@@ -180,11 +180,15 @@ component("webnn_service") {
 
     if (webnn_use_litert) {
       deps += [
-        "//third_party/dawn/src/dawn:proc",
-        "//third_party/dawn/src/dawn/native",
         "//third_party/litert",
         "//third_party/litert:buildflags",
       ]
+      if (use_dawn) {
+        deps += [
+          "//third_party/dawn/src/dawn:proc",
+          "//third_party/dawn/src/dawn/native",
+        ]
+      }
       if (build_litert_with_ml_drift) {
         deps += [ "//third_party/litert:ml_drift_webgpu_accelerator" ]
       }
@@ -239,7 +243,11 @@ component("webnn_service") {
       "//third_party/windows_app_sdk_headers",
     ]
 
-    libs = [ "runtimeobject.lib" ]
+    if (is_mingw) {
+      libs = [ "runtimeobject" ]
+    } else {
+      libs = [ "runtimeobject.lib" ]
+    }
   }
 
   if (is_win || is_apple) {

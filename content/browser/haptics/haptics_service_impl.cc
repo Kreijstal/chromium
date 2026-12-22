@@ -21,7 +21,8 @@
 #include "services/network/public/mojom/permissions_policy/permissions_policy_feature.mojom.h"
 #include "third_party/blink/public/common/features.h"
 
-#if BUILDFLAG(IS_WIN)
+// mingw-w64 lacks the InputHapticsManager WinRT API.
+#if BUILDFLAG(IS_WIN) && !defined(__MINGW32__)
 #include "content/browser/haptics/haptics_manager_impl_win.h"
 #elif BUILDFLAG(IS_ANDROID)
 #include "content/browser/haptics/haptics_manager_impl.h"
@@ -40,7 +41,7 @@ std::unique_ptr<HapticsManager> CreateHapticsManager() {
   if (GetTestFactory()) {
     return GetTestFactory().Run();
   }
-#if BUILDFLAG(IS_WIN)
+#if BUILDFLAG(IS_WIN) && !defined(__MINGW32__)
   return std::make_unique<HapticsManagerImplWin>();
 #elif BUILDFLAG(IS_ANDROID)
   return std::make_unique<HapticsManagerImpl>();

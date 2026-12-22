@@ -27,7 +27,18 @@ source_set("decompress") {
   public_deps = [ ":zstd_headers" ]
 }
 
-copy("zstd") {
-  sources = [ "/usr/bin/zstd" ]
-  outputs = [ "$root_out_dir/zstd" ]
+if (is_mingw) {
+  action("zstd") {
+    script = "//build/linux/unbundle/copy_system_tool.py"
+    outputs = [ "$root_out_dir/zstd.exe" ]
+    args = [
+      "zstd",
+      rebase_path(outputs[0], root_build_dir),
+    ]
+  }
+} else {
+  copy("zstd") {
+    sources = [ "/usr/bin/zstd" ]
+    outputs = [ "$root_out_dir/zstd" ]
+  }
 }

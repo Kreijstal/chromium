@@ -186,7 +186,7 @@ std::vector<GpuFeatureData> GetGpuFeatureData(
       GetFakeFeatureStatus(NumberOfRendererRasterThreads() > 1));
 #if BUILDFLAG(IS_ANDROID)
   features.emplace_back("surface_control",
-                        features::IsAndroidSurfaceControlEnabled()
+                        ::features::IsAndroidSurfaceControlEnabled()
                             ? gpu::kGpuFeatureStatusEnabled
                             : gpu::kGpuFeatureStatusDisabled);
 #endif
@@ -464,9 +464,9 @@ bool IsGpuMemoryBufferCompositorResourcesEnabled() {
 #if BUILDFLAG(IS_APPLE)
   return true;
 #elif BUILDFLAG(IS_WIN)
-  return features::IsDelegatedCompositingEnabled() &&
-         features::kDelegatedCompositingModeParam.Get() ==
-             features::DelegatedCompositingMode::kFull;
+  return ::features::IsDelegatedCompositingEnabled() &&
+         ::features::kDelegatedCompositingModeParam.Get() ==
+             ::features::DelegatedCompositingMode::kFull;
 #else
   return false;
 #endif

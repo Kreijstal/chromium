@@ -5,6 +5,8 @@
 #ifndef UI_GL_VSYNC_PROVIDER_WIN_DCOMP_H_
 #define UI_GL_VSYNC_PROVIDER_WIN_DCOMP_H_
 
+#include <windows.h>
+
 #include <dcomp.h>
 
 #include "ui/gfx/vsync_provider.h"
@@ -31,7 +33,9 @@ class GL_EXPORT VSyncProviderWinDComp : public gfx::VSyncProvider {
   bool IsHWClock() const override;
 
  private:
+#if !defined(COMPILER_GCC)
   std::optional<COMPOSITION_FRAME_STATS> prev_frame_stats_;
+#endif
 };
 
 }  // namespace gl

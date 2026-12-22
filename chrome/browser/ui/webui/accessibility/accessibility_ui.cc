@@ -58,6 +58,7 @@
 #include "ui/accessibility/platform/ax_platform_node.h"
 #include "ui/accessibility/platform/ax_platform_node_delegate.h"
 #include "ui/accessibility/platform/inspect/ax_tree_formatter.h"
+#include "ui/base/buildflags.h"
 #include "ui/base/webui/web_ui_util.h"
 
 #if !BUILDFLAG(IS_ANDROID)
@@ -70,7 +71,7 @@
 #include "ui/views/widget/widget_delegate.h"
 #endif
 
-#if BUILDFLAG(IS_WIN)
+#if BUILDFLAG(IS_WIN) && BUILDFLAG(HAS_NATIVE_ACCESSIBILITY)
 #include "ui/accessibility/platform/ax_platform_node_win.h"
 #include "ui/accessibility/platform/uia_client_info_source_win.h"
 #endif
@@ -125,7 +126,7 @@ static const char kWeb[] = "web";
 // Screen reader detection.
 static const char kDetectedATName[] = "detectedATName";
 static const char kIsScreenReaderActive[] = "isScreenReaderActive";
-#if BUILDFLAG(IS_WIN)
+#if BUILDFLAG(IS_WIN) && BUILDFLAG(HAS_NATIVE_ACCESSIBILITY)
 static const char kUiaClientProcessNames[] = "uiaClientProcessNames";
 #endif
 
@@ -213,7 +214,7 @@ void SetProcessModeBools(ui::AXMode ax_mode, base::DictValue& data) {
   data.Set(kScreenReader, ax_mode.has_mode(ui::AXMode::kScreenReader));
 }
 
-#if BUILDFLAG(IS_WIN)
+#if BUILDFLAG(IS_WIN) && BUILDFLAG(HAS_NATIVE_ACCESSIBILITY)
 // Sets values in `data` for the platform node counts in `counts`.
 void SetNodeCounts(const ui::AXPlatformNodeWin::Counts& counts,
                    base::DictValue& data) {
@@ -245,7 +246,7 @@ void SendAccessibilityData(base::DictValue data,
       base::MakeRefCounted<base::RefCountedString>(std::move(json_string)));
 }
 
-#if BUILDFLAG(IS_WIN)
+#if BUILDFLAG(IS_WIN) && BUILDFLAG(HAS_NATIVE_ACCESSIBILITY)
 void SendAccessibilityDataWithCallback(
     content::WebUIDataSource::GotDataCallback callback,
     base::DictValue data) {
@@ -402,7 +403,7 @@ void HandleAccessibilityRequestCallback(
 #endif  // !BUILDFLAG(IS_ANDROID)
   data.Set(kBrowsersField, std::move(browser_list));
 
-#if BUILDFLAG(IS_WIN)
+#if BUILDFLAG(IS_WIN) && BUILDFLAG(HAS_NATIVE_ACCESSIBILITY)
   SetNodeCounts(ui::AXPlatformNodeWin::GetCounts(), data);
   base::ThreadPool::PostTaskAndReplyWithResult(
       FROM_HERE, {base::MayBlock(), base::TaskPriority::USER_VISIBLE},
@@ -1150,7 +1151,7 @@ void AccessibilityUIMessageHandler::OnUpdateDisplayTimer() {
       content::BrowserAccessibilityState::GetInstance()->GetAccessibilityMode(),
       data);
 
-#if BUILDFLAG(IS_WIN)
+#if BUILDFLAG(IS_WIN) && BUILDFLAG(HAS_NATIVE_ACCESSIBILITY)
   SetNodeCounts(ui::AXPlatformNodeWin::GetCounts(), data);
 #endif  // BUILDFLAG(IS_WIN)
 

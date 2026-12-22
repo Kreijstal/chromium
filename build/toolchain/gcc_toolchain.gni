@@ -54,6 +54,7 @@ if (enable_resource_allowlist_generation) {
 #  - cc
 #  - cxx
 #  - ld
+#  - rc (mingw only)
 #
 # Optional parameters that control the tools:
 #
@@ -148,11 +149,19 @@ template("single_gcc_toolchain") {
 
       # Toolchains can only read GN arg values from the default toolchain, but
       # use_mold_separate_debug_file needs to know the value of use_mold, so
-      # re-derive it here.
-      use_mold = use_mold && (invoker_toolchain_args.current_cpu == "x64" ||
-                              invoker_toolchain_args.current_cpu == "x86" ||
-                              invoker_toolchain_args.current_cpu == "arm64" ||
-                              invoker_toolchain_args.current_cpu == "arm")
+      # re-derive it here. Not declared on Windows.
+      if (!is_mingw) {
+        use_mold = use_mold && (invoker_toolchain_args.current_cpu == "x64" ||
+                                invoker_toolchain_args.current_cpu == "x86" ||
+                                invoker_toolchain_args.current_cpu == "arm64" ||
+                                invoker_toolchain_args.current_cpu == "arm")
+      }
+    }
+
+    if (defined(toolchain_args.is_mingw)) {
+      toolchain_is_mingw = toolchain_args.is_mingw
+    } else {
+      toolchain_is_mingw = is_mingw
     }
 
     # When the invoker has explicitly overridden cc_wrapper in the
@@ -238,6 +247,11 @@ template("single_gcc_toolchain") {
     } else {
       nm = "nm"
     }
+    if (defined(invoker.rc)) {
+      rc = invoker.rc
+    } else {
+      rc = "windres"
+    }
 
     if (defined(invoker.shlib_extension)) {
       default_shlib_extension = invoker.shlib_extension
@@ -254,7 +268,11 @@ template("single_gcc_toolchain") {
     if (defined(invoker.executable_extension)) {
       default_executable_extension = invoker.executable_extension
     } else {
-      default_executable_extension = ""
+      if (toolchain_is_mingw) {
+        default_executable_extension = ".exe"
+      } else {
+        default_executable_extension = ""
+      }
     }
 
     # Bring these into our scope for string interpolation with default values.
@@ -354,6 +372,14 @@ template("single_gcc_toolchain") {
       outputs = [ "$object_subdir/{{source_name_part}}.pcm" ]
     }
 
+    tool("rc") {
+      depfile = "{{output}}.d"
+      command = "$rc -i {{source}} -o {{output}} {{include_dirs}} -O coff"
+      depsformat = "gcc"
+      description = "RC {{output}}"
+      outputs = [ "$object_subdir/{{source_name_part}}.rc.o" ]
+    }
+
     tool("asm") {
       # For GCC we can just use the C compiler to compile assembly.
       depfile = "{{output}}.d"
@@ -379,7 +405,11 @@ template("single_gcc_toolchain") {
       if (host_os == "win") {
         tool_wrapper_path =
             rebase_path("//build/toolchain/win/tool_wrapper.py", root_build_dir)
+        if (toolchain_is_mingw) {
+          command = "\"$python_path\" $tool_wrapper_path delete-file-and-run {{output}} $ar {{arflags}} -r -c -D {{output}} @\"$rspfile\""
+        } else {
         command = "cmd /s /c \"\"$python_path\" $tool_wrapper_path delete-file {{output}} && $command\""
+        }
       } else {
         command = "rm -f {{output}} && $command"
 
@@ -423,9 +453,12 @@ template("single_gcc_toolchain") {
       tocfile = sofile + ".TOC"
 
       soname_flag = ""
-      if (current_os != "aix") {
+      if (current_os != "aix" && current_os != "win") {
         # -soname flag is not available on aix ld
         soname_flag = "-Wl,-soname=\"$soname\""
+      } else if (current_os == "win") {
+        # Have MinGW linker generate an import library
+        soname_flag = "-Wl,--out-implib=lib\"$soname\".a"
       }
       if (use_mold_separate_debug_file) {
         main_so_file = sofile
@@ -476,6 +509,8 @@ template("single_gcc_toolchain") {
 
       if (target_cpu == "mipsel" && is_component_build && is_android) {
         rspfile_content = "-Wl,--start-group -Wl,--whole-archive {{inputs}} {{solibs}} -Wl,--no-whole-archive {{libs}} -Wl,--end-group"
+      } else if (current_os == "win") {
+        rspfile_content = "-Wl,--whole-archive {{inputs}} {{solibs}} -Wl,--no-whole-archive -Wl,--start-group {{libs}} {{rlibs}} -Wl,--end-group"
       } else if (current_os == "aix") {
         # --whole-archive, --no-whole-archive flags are not available on the aix
         # ld.
@@ -493,7 +528,11 @@ template("single_gcc_toolchain") {
 
       default_output_dir = "{{root_out_dir}}${default_shlib_subdir}"
 
-      output_prefix = "lib"
+      if (toolchain_is_mingw) {
+        output_prefix = ""
+      } else {
+        output_prefix = "lib"
+      }
 
       # Since the above commands only updates the .TOC file when it changes, ask
       # Ninja to check if the timestamp actually changed to know if downstream
@@ -649,7 +688,12 @@ template("single_gcc_toolchain") {
       # We need to specify link groups, at least, for single pass linkers. I.e.
       # Rust libraries are alpha-sorted instead of by dependencies so they fail
       # to link if not properly ordered or grouped.
-      link_command += "$start_group_flag @\"$rspfile\" $end_group_flag {{solibs}} {{libs}} $start_group_flag {{rlibs}} $end_group_flag"
+      if (is_mingw) {
+        # GNU ld is single pass; rlibs reference archives in the rsp.
+        link_command += "$start_group_flag @\"$rspfile\" {{solibs}} {{libs}} {{rlibs}} $end_group_flag"
+      } else {
+        link_command += "$start_group_flag @\"$rspfile\" $end_group_flag {{solibs}} {{libs}} $start_group_flag {{rlibs}} $end_group_flag"
+      }
 
       # Generate a map file to be used for binary size analysis.
       # Map file adds ~10% to the link time on a z620.
@@ -833,26 +877,24 @@ template("single_gcc_toolchain") {
       }
 
       tool("rust_dylib") {
-        # Like in `tool("rust_rlib")`, we must always prefix with `lib` (even
-        # if the library name already starts with that prefix), because
-        # `rustc` looks for `lib<crate name>...` files.
+        # Rust metadata uses lib on every platform. Windows DLLs omit it.
+        dll_prefix = "lib"
+        if (is_win) {
+          dll_prefix = ""
+        }
         rmetaname = "{{output_dir}}/lib{{target_output_name}}.rmeta"
-        dllname = "{{output_dir}}/lib{{target_output_name}}{{output_extension}}"
+        dllname = "{{output_dir}}/${dll_prefix}{{target_output_name}}{{output_extension}}"
         depfile = "$dllname.d"
         rspfile = rustc_rsp_path
         pool = "//build/toolchain:link_pool($default_toolchain)"
 
         default_output_extension = default_shlib_extension
 
-        # This is prefixed unconditionally in `dllname`, `runtime_dllname`, and
-        # `rmetaname`.
-        # output_prefix = "lib"
-
         default_output_dir = "{{target_out_dir}}"
         description = "RUST(DYLIB) {{output}}"
 
         # See `--runtime-copy` in `//build/rust/gni_impl/rustc_wrapper.py`.
-        runtime_dllname = "{{root_out_dir}}${default_shlib_subdir}/lib{{target_output_name}}{{output_extension}}"
+        runtime_dllname = "{{root_out_dir}}${default_shlib_subdir}/${dll_prefix}{{target_output_name}}{{output_extension}}"
         link_output = runtime_dllname
         depend_output = dllname
         runtime_outputs = [ runtime_dllname ]
@@ -878,7 +920,12 @@ template("single_gcc_toolchain") {
         pool = "//build/toolchain:link_pool($default_toolchain)"
 
         default_output_extension = default_shlib_extension
-        output_prefix = "lib"
+        if (is_win) {
+          # rustc finds windows-gnu DLL crates by name without a lib prefix.
+          output_prefix = ""
+        } else {
+          output_prefix = "lib"
+        }
         default_output_dir = "{{root_out_dir}}${default_shlib_subdir}"
         description = "RUST(MACRO) {{output}}"
         outputs = [

@@ -343,6 +343,33 @@ def uuid5_substitutions(dynamic_guids):
             dynamic_guids[key] = str(uuid.uuid5(uuid.UUID(key), name)).upper()
 
 
+def add_mingw_uuid_decls(h_file):
+    """MinGW GCC ignores __declspec(uuid); give __uuidof a __CRT_UUID_DECL.
+
+    MIDL headers only carry the uuid in MIDL_INTERFACE/DECLSPEC_UUID, so append
+    a guarded __CRT_UUID_DECL for every interface and coclass.
+    """
+    with open(h_file) as f:
+        text = f.read()
+    uuid = r'"([0-9A-Fa-f]{8}(?:-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12})"'
+    decls = re.findall(r'MIDL_INTERFACE\(' + uuid + r'\)\s*(\w+)\s*:', text)
+    decls += re.findall(
+        r'class\s+DECLSPEC_UUID\(' + uuid + r'\)\s*(\w+)\s*;', text)
+    if not decls:
+        return
+    lines = ['', '#if defined(__cplusplus) && defined(__CRT_UUID_DECL)']
+    for guid, name in decls:
+        g = guid.replace('-', '')
+        args = ['0x' + g[0:8], '0x' + g[8:12], '0x' + g[12:16]]
+        args += ['0x' + g[i:i + 2] for i in range(16, 32, 2)]
+        guard = '%s_MINGW_UUID_DECLARED' % name
+        lines += ['#ifndef ' + guard, '#define ' + guard,
+                  '__CRT_UUID_DECL(%s, %s)' % (name, ', '.join(args)), '#endif']
+    lines += ['#endif', '']
+    with open(h_file, 'a') as f:
+        f.write('\n'.join(lines))
+
+
 def main(
     arch,
     gendir,
@@ -469,6 +496,13 @@ def main(
         # substituted with |dynamic_guids|, and then MIDL is run on the substituted
         # IDL file.
         generate_idl_from_template(idl_template, dynamic_guids_bytes, idl)
+
+    # Unless you have an exact copy of the Google machine were the
+    # files were generated, we have to stop here as well.
+    # FIXME: Just use the generated files instead of the prebuilt ones,
+    # and do no pointless diff comparison.
+    add_mingw_uuid_decls(os.path.join(outdir, h))
+    return 0
 
     # On Windows, run midl.exe on the input and check that its outputs are
     # identical to the checked-in outputs (after replacing guids if

@@ -21,6 +21,7 @@
 #include "components/sync_preferences/pref_service_syncable_factory.h"
 #include "components/user_prefs/user_prefs.h"
 #include "content/public/common/content_features.h"
+#include "media/mojo/services/video_decode_perf_history.h"
 #include "url/gurl.h"
 
 namespace {

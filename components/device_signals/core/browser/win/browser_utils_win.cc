@@ -33,6 +33,12 @@
 #include "net/base/network_interfaces.h"
 #include "net/dns/public/win_dns_system_settings.h"
 
+#if defined(__MINGW32__)
+// mingw-w64's netfw.h declares these but no import library defines them.
+#include <initguid.h>
+DEFINE_GUID(CLSID_NetFwPolicy2, 0xe2b3c97f, 0x6ae1, 0x41ac, 0x81, 0x7a, 0xf6, 0xf9, 0x21, 0x66, 0xd7, 0xdd);
+#endif
+
 namespace device_signals {
 
 namespace {

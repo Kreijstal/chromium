@@ -95,6 +95,11 @@ source_set("impl") {
     "uninstallation_via_os_settings.cc",
     "util_win_service.cc",
   ]
+  if (is_mingw) {
+    # MinGW stub: mingw-w64 has no windows.ui.shell.h.
+    sources -= [ "taskbar_manager.cc" ]
+    sources += [ "taskbar_manager_mingw.cc" ]
+  }
 
   public_deps = [
     ":jumplist",

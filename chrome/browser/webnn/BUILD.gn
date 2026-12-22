@@ -15,6 +15,11 @@ source_set("webnn") {
       "win_app_runtime_installer.cc",
       "win_app_runtime_installer.h",
     ]
+    if (is_mingw) {
+      # MinGW stub: the Windows ML providers are not built.
+      sources -= [ "win_app_runtime_installer.cc" ]
+      sources += [ "win_app_runtime_installer_mingw.cc" ]
+    }
 
     deps += [
       "//base",

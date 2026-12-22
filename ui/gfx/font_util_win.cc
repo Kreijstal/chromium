@@ -7,6 +7,7 @@
 #include <windows.h>
 
 #include <wrl/client.h>
+#include <mutex>
 
 #include <algorithm>
 #include <limits>

@@ -33,7 +33,6 @@
 #include "content/public/browser/scoped_accessibility_mode.h"
 #include "ui/accessibility/accessibility_features.h"
 #include "ui/accessibility/platform/ax_platform.h"
-#include "ui/accessibility/platform/ax_platform_node_win.h"
 #include "ui/accessibility/platform/uia_client_info_source_win.h"
 #include "ui/gfx/animation/animation.h"
 #include "ui/gfx/win/singleton_hwnd.h"
@@ -82,6 +81,15 @@ bool ShouldRecordUiaClientProcessHistogramsForModeChange(ui::AXMode old_mode,
       ((new_mode & ~old_mode) & kTrackedUiaClientProcessModes).is_mode_off());
 }
 
+#if defined(__MINGW32__)
+// mingw-w64 lacks IUIAutomationClientInfo, so the port builds no
+// UiaClientInfoSource and records no UIA client histograms.
+class UiaClientInfoSourceMonitor {
+ public:
+  void RecordProcessHistogramsForModeChange(ui::AXMode old_mode,
+                                            ui::AXMode new_mode) {}
+};
+#else
 void RecordUiaClientConnection(
     const std::string& process_name,
     ui::UiaClientInfoSource::ConnectionState connection_state) {
@@ -116,6 +124,7 @@ class UiaClientInfoSourceMonitor {
  private:
   std::optional<ui::UiaClientInfoSource> client_info_source_;
 };
+#endif  // defined(__MINGW32__)
 
 }  // namespace
 

@@ -35,9 +35,13 @@ source_set("cbor_rust_impl") {
   deps = [
     ":cbor_headers",
     "//base",
-    "//build/rust/crubit",
-    "//components/cbor/rust:cbor_rust_bindings",
   ]
+  if (!is_mingw) {
+    deps += [
+      "//build/rust/crubit",
+      "//components/cbor/rust:cbor_rust_bindings",
+    ]
+  }
 }
 
 component("cbor") {

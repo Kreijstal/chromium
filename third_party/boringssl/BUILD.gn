@@ -47,6 +47,15 @@ all_sources = bcm_internal_headers + bcm_sources + crypto_internal_headers +
               crypto_sources + ssl_internal_headers + ssl_sources + pki_sources
 all_headers = crypto_headers + ssl_headers + pki_headers + pki_internal_headers
 
+# Node.js (Electron) needs these; harmless for other consumers.
+all_sources += [
+  "decrepit/blowfish/blowfish.cc",
+  "decrepit/cfb/cfb.cc",
+  "decrepit/evp/evp_do_all.cc",
+  "decrepit/ripemd/ripemd.cc",
+  "decrepit/xts/xts.cc",
+]
+
 if (enable_rust) {
   rust_bindgen_generator("raw_bssl_sys_bindings") {
     output_name = "bindgen"
@@ -113,7 +122,7 @@ if (enable_rust) {
   }
 }
 
-if (is_msan) {
+if (is_msan || is_mingw || (is_msvc && current_cpu == "arm64" && !is_clang)) {
   # MSan instrumentation is incompatible with assembly optimizations.
   # BoringSSL's GAS-compatible assembly knows how to detect MSan, but the NASM
   # assembly does not, so we check for MSan explicitly.
@@ -126,7 +135,7 @@ if (is_msan) {
     visibility = [ ":*" ]
     testonly = true
   }
-} else if (is_win && (current_cpu == "x86" || current_cpu == "x64")) {
+} else if (is_msvc && (current_cpu == "x86" || current_cpu == "x64")) {
   # Windows' x86 and x86_64 assembly is built with NASM.
   import("//third_party/nasm/nasm_assemble.gni")
 

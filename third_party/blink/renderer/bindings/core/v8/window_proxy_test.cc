@@ -20,12 +20,12 @@
 #include "third_party/blink/renderer/platform/heap/persistent.h"
 #include "third_party/blink/renderer/platform/testing/unit_test_helpers.h"
 #include "third_party/blink/renderer/platform/weborigin/kurl.h"
-#include "v8/include/v8-context.h"
-#include "v8/include/v8-external.h"
-#include "v8/include/v8-function.h"
-#include "v8/include/v8-local-handle.h"
-#include "v8/include/v8-microtask-queue.h"
-#include "v8/include/v8-object.h"
+#include "v8-context.h"
+#include "v8-external.h"
+#include "v8-function.h"
+#include "v8-local-handle.h"
+#include "v8-microtask-queue.h"
+#include "v8-object.h"
 
 namespace blink {
 

@@ -99,7 +99,9 @@ class CONTENT_EXPORT IdentityRequestAccount
 
   // The identity provider to which the account belongs to. This is not set in
   // the constructor but instead set later.
-  scoped_refptr<IdentityProviderData> identity_provider = nullptr;
+  // No initializer: GCC would instantiate the destructor of the incomplete
+  // type here; scoped_refptr starts out null anyway.
+  scoped_refptr<IdentityProviderData> identity_provider;
 
   std::string id;
   // E.g. email or phone number

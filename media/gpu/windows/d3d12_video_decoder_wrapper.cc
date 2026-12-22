@@ -27,12 +27,13 @@
 #include "media/gpu/windows/scoped_d3d_buffers.h"
 #include "media/gpu/windows/supported_profile_helpers.h"
 
-#define RETURN_IF_FAILED(message, status_code, hr)                          \
-  do {                                                                      \
-    if (FAILED(hr)) {                                                       \
-      media_log_->NotifyError<D3DStatusTraits>({status_code, message, hr}); \
-      return false;                                                         \
-    }                                                                       \
+#define RETURN_IF_FAILED(message, status_code, hr)                         \
+  do {                                                                     \
+    if (FAILED(hr)) {                                                      \
+      media_log_->NotifyError<D3DStatusTraits>(                            \
+          D3DStatus(status_code, message, hr));                            \
+      return false;                                                        \
+    }                                                                      \
   } while (0)
 
 #define STATIC_RETURN_IF_FAILED(hr, message)       \
@@ -331,7 +332,7 @@ class ScopedD3D12ResourceBuffer : public ScopedD3DBuffer {
     }
     data_ = UNSAFE_TODO(
         base::span(reinterpret_cast<uint8_t*>(mapped_data),
-                   static_cast<size_t>(resource_->GetDesc().Width)));
+                   static_cast<size_t>(GetResourceDesc(resource_).Width)));
   }
   // Wraps an already-mapped span whose mapping is owned elsewhere. |resource_|
   // stays empty and Commit() does not unmap.

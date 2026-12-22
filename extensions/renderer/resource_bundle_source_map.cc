@@ -14,7 +14,7 @@
 #include "base/notreached.h"
 #include "extensions/renderer/v8_helpers.h"
 #include "ui/base/resource/resource_bundle.h"
-#include "v8/include/v8-primitive.h"
+#include "v8-primitive.h"
 
 namespace extensions {
 

@@ -269,7 +269,7 @@ bool IPAddressStartsWith(const IPAddress& address, const uint8_t (&prefix)[N]) {
   if (address.size() < N) {
     return false;
   }
-  return base::span(prefix) == base::span(address.bytes()).first<N>();
+  return base::span(prefix) == base::span(address.bytes()).template first<N>();
 }
 
 // According to RFC6052 Section 2.2 IPv4-Embedded IPv6 Address Format.

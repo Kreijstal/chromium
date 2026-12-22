@@ -178,8 +178,10 @@
 
 PA_EXPORT_TEMPLATE_TEST(DEFAULT, );  // NOLINT
 PA_EXPORT_TEMPLATE_TEST(DEFAULT, __attribute__((visibility("default"))));
+#if !defined(__MINGW32__)
 PA_EXPORT_TEMPLATE_TEST(EXPORT_DLLEXPORT, __declspec(dllexport));
 PA_EXPORT_TEMPLATE_TEST(DEFAULT, __declspec(dllimport));
+#endif
 
 #undef PA_EXPORT_TEMPLATE_TEST
 #undef PA_EXPORT_TEMPLATE_TEST_DEFAULT_DEFAULT

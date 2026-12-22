@@ -91,7 +91,7 @@ HidService::HidService(
       origin_(origin) {
   if (render_frame_host &&
       base::FeatureList::IsEnabled(
-          features::kWebHidAttributeAllowsBackForwardCache)) {
+          ::features::kWebHidAttributeAllowsBackForwardCache)) {
     // Prevent `render_frame_host` from entering the back forward cache once the
     // HidService is created.
     // TODO(crbug.com/40232335): Remove after WebHID API has been updated to
@@ -119,7 +119,7 @@ HidService::HidService(
 #if BUILDFLAG(IS_ANDROID)
   if (!base::FeatureList::IsEnabled(blink::features::kWebHID) ||
       !base::FeatureList::IsEnabled(
-          features::kWebHidOnDesktopAndroidServiceWorkers)) {
+          ::features::kWebHidOnDesktopAndroidServiceWorkers)) {
     return;
   }
 #endif  // BUILDFLAG(IS_ANDROID)
@@ -231,7 +231,7 @@ void HidService::Create(
 #if BUILDFLAG(IS_ANDROID)
   if (!base::FeatureList::IsEnabled(blink::features::kWebHID) ||
       !base::FeatureList::IsEnabled(
-          features::kWebHidOnDesktopAndroidServiceWorkers)) {
+          ::features::kWebHidOnDesktopAndroidServiceWorkers)) {
     return;
   }
 #endif  // BUILDFLAG(IS_ANDROID)
@@ -348,13 +348,13 @@ void HidService::RemoveProtectedReports(device::mojom::HidDeviceInfo& device,
   // If the origin is allowed to access FIDO and `device` is a known FIDO U2F
   // security key, do not remove any reports.
   if (base::FeatureList::IsEnabled(
-          features::kSecurityKeyHidInterfacesAreFido) &&
+          ::features::kSecurityKeyHidInterfacesAreFido) &&
       is_known_security_key && is_fido_allowed) {
     return;
   }
 
   std::vector<device::mojom::HidCollectionInfoPtr> collections;
-  if (base::FeatureList::IsEnabled(features::kWebHidRecursiveFiltering)) {
+  if (base::FeatureList::IsEnabled(::features::kWebHidRecursiveFiltering)) {
     // Clone to preserve original state for queries.
     auto original_device = device.Clone();
     for (size_t i = 0; i < device.collections.size(); ++i) {
@@ -421,7 +421,7 @@ void HidService::RegisterClient(
 #if BUILDFLAG(IS_ANDROID)
   if (!base::FeatureList::IsEnabled(blink::features::kWebHID) ||
       !base::FeatureList::IsEnabled(
-          features::kWebHidOnDesktopAndroidServiceWorkers)) {
+          ::features::kWebHidOnDesktopAndroidServiceWorkers)) {
     return;
   }
 #endif  // BUILDFLAG(IS_ANDROID)

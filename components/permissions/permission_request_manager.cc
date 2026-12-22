@@ -523,7 +523,10 @@ bool PermissionRequestManager::ReprioritizeCurrentRequestIfNeeded() {
 bool PermissionRequestManager::
     HasActiveSourceFrameOrDisallowActivationOtherwise(
         const PermissionRequest& request) const {
-  const auto iter = request_sources_map_.find(request);
+  // libstdc++'s transparent find passes the key as const, which the
+  // raw_ref comparator's T& overloads reject; look up by raw_ref instead.
+  const auto iter = request_sources_map_.find(
+      base::raw_ref(const_cast<PermissionRequest&>(request)));
   if (iter != request_sources_map_.end()) {
     return !iter->second.IsSourceFrameInactiveAndDisallowActivation();
   }

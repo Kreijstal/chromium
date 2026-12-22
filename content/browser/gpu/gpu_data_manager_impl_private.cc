@@ -368,7 +368,7 @@ bool SoftwareGLAllowed() {
   const base::CommandLine* command_line =
       base::CommandLine::ForCurrentProcess();
   return !command_line->HasSwitch(switches::kDisableSoftwareRasterizer) &&
-         features::IsAnySoftwareGLAllowed(command_line);
+         ::features::IsAnySoftwareGLAllowed(command_line);
 }
 
 // These values are logged to UMA. Entries should not be renumbered and numeric
@@ -439,7 +439,7 @@ GpuDataManagerImplPrivate::GpuDataManagerImplPrivate(GpuDataManagerImpl* owner)
       supports_gpu_mode_hardware_gl_(false),
 #elif BUILDFLAG(IS_ANDROID)
       supports_gpu_mode_hardware_gl_(
-          !base::FeatureList::IsEnabled(features::kSkipVulkanBlocklist)),
+          !base::FeatureList::IsEnabled(::features::kSkipVulkanBlocklist)),
 #else
       supports_gpu_mode_hardware_gl_(true),
 #endif
@@ -499,7 +499,7 @@ void GpuDataManagerImplPrivate::InitializeGpuModes() {
 #else
     // Skip hardware modes if SwiftShader-for-WebGL is in use; hardware GPU is
     // not needed in that case.
-    if (!features::IsSwiftShaderUsedForWebGLByCommandLine(command_line)) {
+    if (!::features::IsSwiftShaderUsedForWebGLByCommandLine(command_line)) {
       // If Graphite is enabled, fall back to Ganesh/GL on platforms that do not
       // support software compositing or sometimes fail dawn initialization.
       // TODO(b/323953910): Eliminate this fallback on each platform once
@@ -512,12 +512,12 @@ void GpuDataManagerImplPrivate::InitializeGpuModes() {
       // the blocklist and device support checks (like Metal/D3D11 checking)
       // to the GPU process post-initialization.
       const bool early_feature_check =
-          !base::FeatureList::IsEnabled(features::kLateGraphiteFeatureCheck);
+          !base::FeatureList::IsEnabled(::features::kLateGraphiteFeatureCheck);
       const bool can_use_graphite =
           early_feature_check
-              ? features::IsSkiaGraphiteEnabled(command_line)
+              ? ::features::IsSkiaGraphiteEnabled(command_line)
               : !command_line->HasSwitch(switches::kDisableSkiaGraphite);
-      const bool can_use_vulkan = features::IsUsingVulkan();
+      const bool can_use_vulkan = ::features::IsUsingVulkan();
       if (can_use_graphite) {
         fallback_modes_.push_back(gpu::GpuMode::HARDWARE_GRAPHITE);
       } else if (can_use_vulkan) {
@@ -1178,7 +1178,7 @@ void GpuDataManagerImplPrivate::UpdateGpuFeatureInfo(
   }
 
   is_gpu_rasterization_for_ui_enabled_ =
-      features::IsUiGpuRasterizationEnabled() &&
+      ::features::IsUiGpuRasterizationEnabled() &&
       gpu_feature_info_
               .status_values[gpu::GPU_FEATURE_TYPE_GPU_TILE_RASTERIZATION] ==
           gpu::kGpuFeatureStatusEnabled;
@@ -1297,7 +1297,7 @@ void GpuDataManagerImplPrivate::UpdateGpuPreferences(
   // Directly toggling preferences instead of kWebGPUService to prevent
   // bypass by enable_unsafe_webgpu.
   if (GetContentClient()->browser()->IsAndroidAdvancedProtectionEnabled() &&
-      base::FeatureList::IsEnabled(features::kAAPMBlocksWebGPU)) {
+      base::FeatureList::IsEnabled(::features::kAAPMBlocksWebGPU)) {
     gpu_preferences->enable_webgpu = false;
     gpu_preferences->enable_unsafe_webgpu = false;
   }
@@ -1344,7 +1344,7 @@ void GpuDataManagerImplPrivate::UpdateGpuPreferences(
   gpu_preferences->fallback_gr_context_types.clear();
 
   if (gpu_mode_ == gpu::GpuMode::HARDWARE_GRAPHITE &&
-      features::IsUsingVulkan()) {
+      ::features::IsUsingVulkan()) {
     // We add kVulkan to fallback types for the GPU process to fall back from
     // kGraphiteDawn if the GPU detects that Graphite is blocklisted or the
     // feature is disabled.
@@ -1656,7 +1656,7 @@ void GpuDataManagerImplPrivate::FallBackToNextGpuModeDueToCrash() {
   // If we fell back to sofware GL due to crashes and it is disabled with a
   // feature. Fall back again.
   if (gpu_mode_ == gpu::GpuMode::SOFTWARE_GL &&
-      !features::IsSoftwareGLFallbackDueToCrashesAllowed(
+      !::features::IsSoftwareGLFallbackDueToCrashesAllowed(
           base::CommandLine::ForCurrentProcess())) {
     FallBackToNextGpuMode();
     CHECK_NE(gpu_mode_, gpu::GpuMode::SOFTWARE_GL, base::NotFatalUntil::M159);

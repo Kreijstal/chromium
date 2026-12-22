@@ -7,14 +7,16 @@ import("//build/rust/rust_api_from_cpp.gni")
 import("//build/rust/rust_static_library.gni")
 import("//build_overrides/crubit.gni")
 
-# Public C++ APIs provided by Crubit.
-group("crubit") {
-  public_configs = [ ":public_config" ]
-  public_deps = [
-    "$crubit_src_dir/support:support_cpp",
-    "$crubit_src_dir/support/rs:rs_cpp",
-    "//build/rust/std:std_bindings",
-  ]
+if (enable_cpp_api_from_rust || enable_rust_api_from_cpp) {
+  # Public C++ APIs provided by Crubit.
+  group("crubit") {
+    public_configs = [ ":public_config" ]
+    public_deps = [
+      "$crubit_src_dir/support:support_cpp",
+      "$crubit_src_dir/support/rs:rs_cpp",
+      "//build/rust/std:std_bindings",
+    ]
+  }
 }
 
 # C++ annotations from `third_party/crubit/support/annotations.h` (e.g.

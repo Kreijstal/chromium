@@ -6,6 +6,7 @@
 
 import gzip
 import os
+import re
 import subprocess
 import shutil
 import threading
@@ -28,6 +29,23 @@ def _GzipThenDelete(src_path, dest_path):
     ):
         shutil.copyfileobj(f_in, f_out)
     os.unlink(src_path)
+
+
+def StripMingwLibSuffixes(command):
+    """MinGW: BUILD files shared with MSVC name libs as foo.lib; ld wants foo.
+
+    Rewrites -lfoo.lib in the command and in its @response files.
+    """
+    pattern = re.compile(r'(?<!\S)-l(\S+)\.lib(?!\S)')
+    for arg in command:
+        if arg.startswith('@') and os.path.isfile(arg[1:]):
+            with open(arg[1:]) as f:
+                text = f.read()
+            fixed = pattern.sub(r'-l\1', text)
+            if fixed != text:
+                with open(arg[1:], 'w') as f:
+                    f.write(fixed)
+    return [pattern.sub(r'-l\1', a) for a in command]
 
 
 def CommandToRun(command):

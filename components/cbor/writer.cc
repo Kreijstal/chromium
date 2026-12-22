@@ -19,7 +19,9 @@
 #include "base/timer/elapsed_timer.h"
 #include "components/cbor/constants.h"
 #include "components/cbor/experiment_metrics.h"
+#if !defined(__MINGW32__)
 #include "components/cbor/rust/cbor_rust.h"
+#endif
 #include "third_party/abseil-cpp/absl/functional/overload.h"
 
 namespace cbor {
@@ -59,6 +61,7 @@ class [[nodiscard]] ScopedMetricsReporter {
   const base::ElapsedTimer timer_;
 };
 
+#if !defined(__MINGW32__)
 // Resolves `Writer::Config::use_rust`, defaulting to `kUseRustCborWriter`.
 bool ShouldUseRustWriter(std::optional<bool> use_rust) {
   return use_rust.has_value()
@@ -170,7 +173,7 @@ std::optional<cbor::rust::Value> ConvertCppValueToRust(
       },
   });
 }
-
+#endif
 }  // namespace
 
 Writer::~Writer() = default;
@@ -178,7 +181,9 @@ Writer::~Writer() = default;
 // static
 std::optional<std::vector<uint8_t>> Writer::Write(ValueView node,
                                                   const Config& config) {
+#if !defined(__MINGW32__)
   const bool use_rust = ShouldUseRustWriter(config.use_rust);
+#endif
 
   // Declared before `reporter` so it outlives the destructor that reads it.
   std::optional<size_t> output_size;
@@ -187,6 +192,7 @@ std::optional<std::vector<uint8_t>> Writer::Write(ValueView node,
     reporter.emplace(output_size);
   }
 
+#if !defined(__MINGW32__)
   if (use_rust) {
     std::optional<cbor::rust::Value> rust_val = ConvertCppValueToRust(
         node, config.max_nesting_level, config.allow_invalid_utf8_for_testing);
@@ -197,7 +203,7 @@ std::optional<std::vector<uint8_t>> Writer::Write(ValueView node,
     output_size = out.size();
     return std::vector<uint8_t>(out.begin(), out.end());
   }
-
+#endif
   std::vector<uint8_t> cbor;
   Writer writer(&cbor);
   if (!writer.EncodeCBOR(node, config.max_nesting_level,

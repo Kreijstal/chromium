@@ -274,6 +274,7 @@ LenOverlayEntryPointFromInvocationSource(
     case lens::LensOverlayInvocationSource::kAppBarAimButton:
     case lens::LensOverlayInvocationSource::kOmniboxEverywhereComposebox:
     case lens::LensOverlayInvocationSource::kSelectionSuggestion:
+      break;
   }
   return lens::LensOverlayClientLogs::UNKNOWN_ENTRY_POINT;
 }

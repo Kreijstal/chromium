@@ -29,7 +29,8 @@ shared_library("eventlog_provider") {
     "eventlog_provider.cc",
   ]
 
-  if (!is_asan && !use_clang_profiling) {
+  # MinGW links it as an ordinary DLL; ld has no /NOENTRY.
+  if (!is_asan && !use_clang_profiling && !is_mingw) {
     no_default_deps = true
     ldflags = [ "/NOENTRY" ]
   }

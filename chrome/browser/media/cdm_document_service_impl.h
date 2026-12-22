@@ -55,9 +55,11 @@ class CdmDocumentServiceImpl final
   void GetStorageId(uint32_t version, GetStorageIdCallback callback) final;
 #endif  // BUILDFLAG(ENABLE_CDM_STORAGE_ID)
 #if BUILDFLAG(IS_WIN)
+#if !defined(__MINGW32__)  // The mojom methods are MSVC-only in this port.
   void GetMediaFoundationCdmData(
       GetMediaFoundationCdmDataCallback callback) final;
   void OnCdmEvent(media::CdmEvent event, uint32_t hresult) final;
+#endif
 
   static void ClearCdmData(
       Profile* profile,
@@ -99,7 +101,7 @@ class CdmDocumentServiceImpl final
       platform_verification_flow_;
 #endif
 
-#if BUILDFLAG(IS_WIN)
+#if BUILDFLAG(IS_WIN) && !defined(__MINGW32__)
   // See comments in OnCdmEvent() implementation.
   std::set<media::CdmEvent> reported_cdm_event_;
 #endif

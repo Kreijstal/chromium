@@ -81,8 +81,12 @@ BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID reserved) {
 
         // Initialize the blocking of third-party DLLs if the initialization of
         // the safety beacon succeeds.
+#if !defined(__MINGW32__)
+        // MinGW has no SEH __try here, so a fault while hooking
+        // NtMapViewOfSection would take the browser down.
         if (third_party_dlls::LeaveSetupBeacon())
           third_party_dlls::Init();
+#endif
       } __except (elf_crash::GenerateCrashDump(GetExceptionInformation())) {
       }
     } else if (!install_static::IsCrashpadHandlerProcess()) {

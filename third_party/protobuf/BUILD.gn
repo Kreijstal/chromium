@@ -31,6 +31,17 @@ group("absl") {
   visibility = [ ":*" ]
 }
 
+# SDK consumers use the same component, including the full and lite APIs.
+# Keep non-default toolchains independent of the target SDK.
+_shared_protobuf = is_component_build
+if (defined(chromium_base_sdk_gni) && chromium_base_sdk_gni != "" &&
+    current_toolchain == default_toolchain) {
+  _protobuf_label = "//third_party/protobuf:protobuf_full_and_lite_library"
+  assert(filter_include([ _protobuf_label ], chromium_base_sdk_targets) != [])
+  _shared_protobuf =
+      filter_include([ _protobuf_label ], chromium_base_sdk_keep) == []
+}
+
 config("protobuf_config") {
   include_dirs = [
     "src",
@@ -44,7 +55,7 @@ config("protobuf_config") {
   if (!is_win) {
     defines += [ "HAVE_PTHREAD" ]
   }
-  if (is_component_build) {
+  if (_shared_protobuf) {
     defines += [ "PROTOBUF_USE_DLLS" ]
   }
 }
@@ -74,6 +85,36 @@ config("using_proto") {
   defines = [ "PROTOBUF_MESSAGE_GLOBALS_TEMPORARY_OPTOUT" ]
 }
 
+if (qtwebengine_private_tool_dir != "") {
+  config("system_protobuf_lite_config") {
+    defines = [
+      "GOOGLE_PROTOBUF_NO_RTTI",
+      "NOMINMAX",
+      "PROTOBUF_USE_DLLS",
+    ]
+    libs = [ "protobuf-lite" ]
+  }
+
+  config("system_protobuf_full_config") {
+    defines = [
+      "GOOGLE_PROTOBUF_NO_RTTI",
+      "NOMINMAX",
+      "PROTOBUF_USE_DLLS",
+    ]
+    libs = [ "protobuf" ]
+  }
+
+  source_set("protobuf_lite") {
+    public = protobuf_headers
+    public_configs = [ ":system_protobuf_lite_config" ]
+  }
+
+  source_set("protobuf_full") {
+    public = protobuf_headers
+    public_configs = [ ":system_protobuf_full_config" ]
+    public_deps = [ ":protobuf_lite" ]
+  }
+} else {
 # Configs to remove from the main protobuf libraries (lite and full)
 #
 # Remove coverage and Sanitizers other than ASan for a performance boost when
@@ -110,7 +151,7 @@ source_set("protobuf_headers_source_set") {
   public_configs = [ ":protobuf_config" ]
 }
 
-if (is_component_build) {
+if (_shared_protobuf) {
   component("protobuf_full_and_lite_library") {
     visibility = [
       ":protobuf_full",
@@ -154,7 +195,7 @@ if (is_component_build) {
 }
 
 group("protobuf_lite") {
-  if (is_component_build) {
+  if (_shared_protobuf) {
     public_deps = [ ":protobuf_full_and_lite_library" ]
   } else {
     public_deps = [ ":protobuf_lite_library" ]
@@ -235,12 +276,13 @@ group("protobuf_full") {
     ]
   }
 
-  if (is_component_build) {
+  if (_shared_protobuf) {
     public_deps = [ ":protobuf_full_and_lite_library" ]
   } else {
     public_deps = [ ":protobuf_full_library" ]
   }
 }
+}  # qtwebengine_private_tool_dir
 
 # Only compile the compiler for the host architecture.
 if (current_toolchain == host_toolchain) {
@@ -395,23 +437,33 @@ if (current_toolchain == host_toolchain) {
     ]
   }
 
-  executable("protoc") {
-    sources = [ "src/google/protobuf/compiler/main.cc" ]
+  # The UCRT64 SDK already built protoc against its copy of Protobuf.
+  if (defined(chromium_base_sdk_gni) && chromium_base_sdk_gni != "" &&
+      host_toolchain == default_toolchain) {
+    copy("protoc") {
+      _bin = get_path_info(chromium_base_sdk_gni, "dir") + "/bin"
+      sources = [ "$_bin/protoc.exe" ]
+      outputs = [ "$root_out_dir/protoc.exe" ]
+    }
+  } else {
+    executable("protoc") {
+      sources = [ "src/google/protobuf/compiler/main.cc" ]
 
-    configs -= [ "//build/config/compiler:chromium_code" ]
-    configs += [ "//build/config/compiler:no_chromium_code" ]
-    configs += [ ":protobuf_config_internal" ]
+      configs -= [ "//build/config/compiler:chromium_code" ]
+      configs += [ "//build/config/compiler:no_chromium_code" ]
+      configs += [ ":protobuf_config_internal" ]
 
-    deps = [
-      ":protoc_cpp",
-      ":protoc_java",
-      ":protoc_java_full",
-      ":protoc_java_lite",
-      ":protoc_lib",
-      ":protoc_python",
-    ]
-    if (enable_js_protobuf) {
-      deps += [ "//third_party/protobuf-javascript:protoc-gen-js" ]
+      deps = [
+        ":protoc_cpp",
+        ":protoc_java",
+        ":protoc_java_full",
+        ":protoc_java_lite",
+        ":protoc_lib",
+        ":protoc_python",
+      ]
+      if (enable_js_protobuf) {
+        deps += [ "//third_party/protobuf-javascript:protoc-gen-js" ]
+      }
     }
   }
 }

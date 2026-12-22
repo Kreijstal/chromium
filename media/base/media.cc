@@ -12,12 +12,16 @@
 #include "base/metrics/field_trial.h"
 #include "base/no_destructor.h"
 #include "base/trace_event/trace_event.h"
-#include "media/base/libaom_thread_wrapper.h"
 #include "media/base/libvpx_thread_wrapper.h"
 #include "media/base/media_switches.h"
 #include "media/media_buildflags.h"
 #include "partition_alloc/buildflags.h"
 #include "third_party/libyuv/include/libyuv.h"
+
+#if BUILDFLAG(ENABLE_LIBAOM)
+#include "media/base/libaom_thread_wrapper.h"
+#include "third_party/libaom/libaom_buildflags.h"
+#endif
 
 #if BUILDFLAG(ENABLE_FFMPEG)
 #include "third_party/ffmpeg/ffmpeg_features.h"  // nogncheck
@@ -56,7 +60,9 @@ class MediaInitializer {
     InitLibVpxThreadWrapper();
 #endif  // BUILDFLAG(ENABLE_LIBVPX)
 #if BUILDFLAG(ENABLE_LIBAOM)
+#if BUILDFLAG(LIBAOM_HAS_WORKER_INTERFACE)
     InitLibAomThreadWrapper();
+#endif
 #endif  // BUILDFLAG(ENABLE_LIBAOM)
   }
 

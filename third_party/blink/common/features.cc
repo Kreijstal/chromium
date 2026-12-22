@@ -117,10 +117,15 @@ BASE_FEATURE_PARAM(base::TimeDelta,
                    base::Milliseconds(25));
 
 // Exports this feature so that Rust code can use it.
+#if defined(__MINGW32__) && !defined(__clang__)
+// BASE_DECLARE_FEATURE already gives it the C symbol name (asm label).
+BASE_FEATURE(kBlockMidiByDefault, base::FEATURE_ENABLED_BY_DEFAULT);
+#else
 extern "C" {
 // Block all MIDI access with the MIDI_SYSEX permission
 BASE_FEATURE(kBlockMidiByDefault, base::FEATURE_ENABLED_BY_DEFAULT);
 }
+#endif
 
 BASE_FEATURE(kClipboardOnExtensionServiceWorker,
              base::FEATURE_ENABLED_BY_DEFAULT);

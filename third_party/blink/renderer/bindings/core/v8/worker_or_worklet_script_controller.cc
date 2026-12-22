@@ -46,7 +46,7 @@
 #include "third_party/blink/renderer/platform/bindings/wrapper_type_info.h"
 #include "third_party/blink/renderer/platform/heap/garbage_collected.h"
 #include "third_party/blink/renderer/platform/scheduler/public/event_loop.h"
-#include "v8/include/v8.h"
+#include "v8.h"
 
 namespace blink {
 

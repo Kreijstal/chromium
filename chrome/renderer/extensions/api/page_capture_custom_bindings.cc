@@ -14,7 +14,7 @@
 #include "mojo/public/cpp/bindings/remote.h"
 #include "third_party/blink/public/mojom/blob/blob.mojom.h"
 #include "third_party/blink/public/web/web_blob.h"
-#include "v8/include/v8.h"
+#include "v8.h"
 
 namespace extensions {
 

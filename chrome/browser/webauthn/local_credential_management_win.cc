@@ -4,6 +4,8 @@
 
 #include "chrome/browser/webauthn/local_credential_management_win.h"
 
+#include <functional>
+
 #include "base/functional/bind.h"
 #include "base/notreached.h"
 #include "base/scoped_observation.h"
@@ -66,7 +68,8 @@ class CredentialPresenceCacher : public ProfileObserver {
           kHasPlatformCredentialsPref,
           ContainsUserCreatedCredential(credentials));
     }
-    std::sort(credentials.begin(), credentials.end(), CredentialComparator());
+    CredentialComparator comparator;
+    std::sort(credentials.begin(), credentials.end(), std::ref(comparator));
     std::move(callback_).Run(std::move(credentials));
   }
 

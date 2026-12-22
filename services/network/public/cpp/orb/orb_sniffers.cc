@@ -15,7 +15,9 @@
 #include "base/strings/string_util.h"
 #include "base/strings/whitespace_constants.h"
 #include "services/network/public/cpp/features.h"
+#if !defined(__MINGW32__)
 #include "services/network/public/cpp/orb/orb_sniffers_rust.h"
+#endif
 
 namespace network::orb {
 
@@ -301,6 +303,7 @@ SniffingResult SniffForFetchOnlyResourceCpp(std::string_view data) {
   return SniffForJSONCpp(data);
 }
 
+#if !defined(__MINGW32__)
 SniffingResult SniffForHTMLRust(std::string_view data) {
   return rust::sniff_for_html(data);
 }
@@ -317,30 +320,48 @@ SniffingResult SniffForFetchOnlyResourceRust(std::string_view data) {
   return rust::sniff_for_fetch_only_resource(data);
 }
 
+#endif
+
 }  // namespace internal
 
 SniffingResult SniffForHTML(std::string_view data) {
+#if defined(__MINGW32__)
+  return internal::SniffForHTMLCpp(data);
+#else
   return base::FeatureList::IsEnabled(features::kOrbSniffersInRust)
              ? internal::SniffForHTMLRust(data)
              : internal::SniffForHTMLCpp(data);
+#endif
 }
 
 SniffingResult SniffForXML(std::string_view data) {
+#if defined(__MINGW32__)
+  return internal::SniffForXMLCpp(data);
+#else
   return base::FeatureList::IsEnabled(features::kOrbSniffersInRust)
              ? internal::SniffForXMLRust(data)
              : internal::SniffForXMLCpp(data);
+#endif
 }
 
 SniffingResult SniffForJSON(std::string_view data) {
+#if defined(__MINGW32__)
+  return internal::SniffForJSONCpp(data);
+#else
   return base::FeatureList::IsEnabled(features::kOrbSniffersInRust)
              ? internal::SniffForJSONRust(data)
              : internal::SniffForJSONCpp(data);
+#endif
 }
 
 SniffingResult SniffForFetchOnlyResource(std::string_view data) {
+#if defined(__MINGW32__)
+  return internal::SniffForFetchOnlyResourceCpp(data);
+#else
   return base::FeatureList::IsEnabled(features::kOrbSniffersInRust)
              ? internal::SniffForFetchOnlyResourceRust(data)
              : internal::SniffForFetchOnlyResourceCpp(data);
+#endif
 }
 
 }  // namespace network::orb

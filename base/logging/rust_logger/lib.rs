@@ -6,6 +6,15 @@ mod custom_panic_hook;
 mod log_crate_integration;
 mod print_rust_log;
 
+#[cfg(all(windows, target_env = "gnu"))]
+#[cxx::bridge(namespace = "logging::internal")]
+mod ffi {
+    extern "Rust" {
+        fn init_rust_logging();
+        fn update_rust_log_level(min_log_level: i32);
+    }
+}
+
 /// Initializes the integration between Rust and `base/logging.h`.
 ///
 /// It is safe to call `init_rust_logging` multiple times.

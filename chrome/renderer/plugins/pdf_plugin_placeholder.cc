@@ -14,8 +14,8 @@
 #include "third_party/blink/public/common/associated_interfaces/associated_interface_provider.h"
 #include "third_party/blink/public/platform/scheduler/web_agent_group_scheduler.h"
 #include "third_party/blink/public/web/web_local_frame.h"
-#include "v8/include/cppgc/allocation.h"
-#include "v8/include/v8-cppgc.h"
+#include "cppgc/allocation.h"
+#include "v8-cppgc.h"
 
 // static
 PDFPluginPlaceholder* PDFPluginPlaceholder::CreatePDFPlaceholder(
@@ -57,9 +57,17 @@ gin::ObjectTemplateBuilder PDFPluginPlaceholder::GetObjectTemplateBuilder(
 
   if (base::CommandLine::ForCurrentProcess()->HasSwitch(
           switches::kEnablePluginPlaceholderTesting)) {
+#if defined(__clang__)
     builder.SetMethod<static_cast<void (PDFPluginPlaceholder::*)()>(
         &PDFPluginPlaceholder::NotifyPlaceholderReadyForTestingCallback)>(
         "notifyPlaceholderReadyForTesting");
+#else
+    // GCC rejects a base-adjusted member pointer as a template argument.
+    builder.SetMethod(
+        "notifyPlaceholderReadyForTesting",
+        static_cast<void (PDFPluginPlaceholder::*)()>(
+            &PDFPluginPlaceholder::NotifyPlaceholderReadyForTestingCallback));
+#endif
   }
 
   return builder;

@@ -5,9 +5,12 @@
 
 import argparse
 import collections.abc
+import os
 import pathlib
 import sys
 import xml.etree.ElementTree as ET
+
+sys.path.insert(0, os.path.dirname(__file__))
 
 import setup_modules  # pylint: disable=unused-import
 

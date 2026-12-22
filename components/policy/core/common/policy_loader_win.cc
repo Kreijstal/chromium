@@ -9,6 +9,9 @@
 
 #include <lm.h>       // For NetGetJoinInformation
 // <security.h> needs this.
+// MinGW: UNICODE_STRING from winternl.h, not ntsecapi.h.
+#include <winternl.h>
+
 #define SECURITY_WIN32 1
 #include <security.h>  // For GetUserNameEx()
 #include <stddef.h>
@@ -51,6 +54,11 @@
 #include "components/policy/core/common/schema.h"
 #include "components/policy/core/common/scoped_critical_policy_section.h"
 #include "components/policy/policy_constants.h"
+
+// Missing from mingw-w64 userenv.h.
+#ifndef PT_ROAMING_PREEXISTING
+#define PT_ROAMING_PREEXISTING 0x00000008
+#endif
 
 namespace policy {
 

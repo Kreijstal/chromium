@@ -39,6 +39,7 @@ AnalysisConnector AccessPointToEnterpriseConnector(
     case DeepScanAccessPoint::COPY:
     case DeepScanAccessPoint::PRINT:
     case DeepScanAccessPoint::NETWORK_REQUEST:
+      break;
   }
   NOTREACHED();
 }
@@ -53,6 +54,7 @@ std::string AccessPointToUmaHistogramPrefix(DeepScanAccessPoint access_point) {
     case enterprise_connectors::FILE_DOWNLOADED:
       return "Enterprise.OnFileDownload";
     default:
+      break;
   }
   NOTREACHED();
 }

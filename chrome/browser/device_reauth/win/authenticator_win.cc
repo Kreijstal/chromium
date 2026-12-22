@@ -6,7 +6,9 @@
 
 #include <objbase.h>
 
+#if !defined(__MINGW32__)
 #include <UserConsentVerifierInterop.h>
+#endif
 #include <windows.foundation.h>
 #include <windows.security.credentials.ui.h>
 #include <wrl/client.h>
@@ -140,6 +142,10 @@ bool VectorToFirstElement(std::vector<bool> result) {
 void GetBiometricAvailabilityFromWindows(
     AvailabilityCallback callback,
     scoped_refptr<base::SequencedTaskRunner> thread) {
+#if defined(__MINGW32__)
+  // base/win/post_async_results.h is MSVC-only in this port.
+  ReportCantCheckAvailability(thread, std::move(callback));
+#else
   // Mitigate the issues caused by loading DLLs on a background thread
   // (http://crbug.com/41464781).
   SCOPED_MAY_LOAD_LIBRARY_AT_BACKGROUND_PRIORITY();
@@ -163,6 +169,7 @@ void GetBiometricAvailabilityFromWindows(
   base::win::PostAsyncResults(
       std::move(async_op),
       base::BindOnce(&OnAvailabilityReceived, thread, std::move(callback)));
+#endif
 }
 
 void AuthenticateWithLegacyApi(const std::u16string& message,
@@ -232,6 +239,10 @@ void OnAuthenticationAsyncOpFail(base::OnceCallback<void(bool)> callback,
 void PerformWindowsHelloAuthenticationAsync(
     base::OnceCallback<void(bool)> callback,
     const std::u16string& message) {
+#if defined(__MINGW32__)
+  // base/win/post_async_results.h is MSVC-only in this port.
+  AuthenticateWithLegacyApi(message, std::move(callback));
+#else
   ComPtr<IUserConsentVerifierStatics> factory;
   HRESULT hr = base::win::GetActivationFactory<
       IUserConsentVerifierStatics,
@@ -271,11 +282,16 @@ void PerformWindowsHelloAuthenticationAsync(
     AuthenticateWithLegacyApi(message, barrier_callback);
     return;
   }
+#endif
 }
 
 void PerformInteropWindowsHelloAuthenticationAsync(
     base::OnceCallback<void(bool)> callback,
     const std::u16string& message) {
+#if defined(__MINGW32__)
+  // base/win/post_async_results.h is MSVC-only in this port.
+  AuthenticateWithLegacyApi(message, std::move(callback));
+#else
   ComPtr<IUserConsentVerifierInterop> factory;
   HRESULT hr = base::win::GetActivationFactory<
       IUserConsentVerifierInterop,
@@ -336,6 +352,7 @@ void PerformInteropWindowsHelloAuthenticationAsync(
     AuthenticateWithLegacyApi(message, barrier_callback);
     return;
   }
+#endif
 }
 
 }  // namespace

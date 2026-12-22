@@ -6,7 +6,8 @@
 
 #include "base/command_line.h"
 #include "build/build_config.h"
-#if BUILDFLAG(IS_WIN)
+// MinGW builds no DWrite font proxy; Skia uses DirectWrite directly.
+#if BUILDFLAG(IS_WIN) && !defined(__MINGW32__)
 #include "content/public/child/dwrite_font_proxy_init_win.h"
 #endif
 #include "content/child/font_data/font_data_manager.h"
@@ -18,7 +19,7 @@ namespace content {
 void InitializeFontIntegration() {
   bool is_single_process = base::CommandLine::ForCurrentProcess()->HasSwitch(
       switches::kSingleProcess);
-#if BUILDFLAG(IS_WIN)
+#if BUILDFLAG(IS_WIN) && !defined(__MINGW32__)
   // Do not initialize DWriteFactory if the feature flag is enabled
   // since this will conflict with the experimental font manager.
   // Fallback to only DWrite if running in single process mode, since there can
@@ -38,7 +39,7 @@ void InitializeFontIntegration() {
 }
 
 void UninitializeFontIntegration() {
-#if BUILDFLAG(IS_WIN)
+#if BUILDFLAG(IS_WIN) && !defined(__MINGW32__)
   // This is safe to call even if dwrite font proxy is not initialized, so no
   // need to check experiments.
   content::UninitializeDWriteFontProxy();

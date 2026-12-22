@@ -26,10 +26,12 @@ component("host") {
   ]
 
   if (is_win) {
-    sources += [
-      "execution_provider_initializer.cc",
-      "execution_provider_initializer.h",
-    ]
+    sources += [ "execution_provider_initializer.h" ]
+    if (is_mingw) {
+      sources += [ "execution_provider_initializer_mingw.cc" ]
+    } else {
+      sources += [ "execution_provider_initializer.cc" ]
+    }
 
     deps += [
       "//services/webnn:webnn_switches",

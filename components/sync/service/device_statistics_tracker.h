@@ -315,7 +315,7 @@ class DeviceStatisticsTracker {
   // Ongoing requests.
   base::flat_map<GaiaId, std::unique_ptr<DeviceStatisticsRequest>> requests_;
 
-  const RequestFailed kRequestFailed;
+  const RequestFailed kRequestFailed{};
 
   // Results. These will have exactly one entry for every request that
   // completed, successfully or not. On success, the value is the list of all

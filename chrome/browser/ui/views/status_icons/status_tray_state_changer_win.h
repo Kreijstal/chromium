@@ -48,6 +48,11 @@ class __declspec(uuid("D782CCBA-AFB0-43F1-94DB-FDA3779EACCB")) INotificationCB
                                            NOTIFYITEM* notify_item) = 0;
 };
 
+#if defined(__MINGW32__)
+// GCC ignores __declspec(uuid); __uuidof needs this.
+__CRT_UUID_DECL(INotificationCB, 0xD782CCBA, 0xAFB0, 0x43F1, 0x94, 0xDB, 0xFD, 0xA3, 0x77, 0x9E, 0xAC, 0xCB)
+#endif
+
 // A class that is capable of reading and writing the state of the notification
 // area in the Windows taskbar.  It is used to promote a tray icon from the
 // overflow area to the taskbar, and refuses to do anything if the user has

@@ -28,15 +28,17 @@ struct OfflineCompilationSupport {
 
 namespace internal {
 
+inline constexpr uint32_t kOpenVINONpuDeviceIds[] = {
+    0x643E,  // Lunarlake
+    0xB03E,  // Pantherlake
+    0xFD3E,  // Wildcatlake
+};
+
 inline constexpr OfflineCompilationSupport kOpenVINOOfflineCompilation[] = {
     {
         .device_type = mojom::Device::kNpu,
         .device_ids =
-            (const uint32_t[]){
-                0x643E,  // Lunarlake
-                0xB03E,  // Pantherlake
-                0xFD3E,  // Wildcatlake
-            },
+            internal::kOpenVINONpuDeviceIds,
     },
 };
 
@@ -182,6 +184,33 @@ struct EpInfo {
   base::raw_span<const OfflineCompilationSupport> offline_compilation_support;
 };
 
+// Named arrays: GCC rejects compound literals in constant expressions.
+namespace internal {
+
+inline constexpr SessionConfigEntry kOpenVINOSessionConfig[] = {
+    {.key = "ep.openvinoexecutionprovider.load_config",
+     .value = R"({
+                            "GPU": {
+                                "EXECUTION_MODE_HINT": "ACCURACY",
+                                "INFERENCE_PRECISION_HINT": "dynamic"
+                            },
+                            "NPU": {
+                                "EXECUTION_MODE_HINT": "ACCURACY",
+                                "NPU_USE_NPUW": "NO",
+                                "NPU_ALLOW_BYTECODE": "NO"
+                            }
+                        })"},
+};
+
+inline constexpr SessionConfigEntry kWebGpuSessionConfig[] = {
+    {.key = "ep.webgpuexecutionprovider.enableInt64",
+     .value = "1"},
+    {.key = "ep.webgpuexecutionprovider.enableRobustness",
+     .value = "1"},
+};
+
+}  // namespace internal
+
 // The listed EPs must match the names of the histogram variants
 // WebNNOrtExecutionProvider in
 // tools/metrics/histograms/metadata/webnn/histograms.xml.
@@ -276,20 +305,7 @@ inline constexpr auto kKnownEPs = base::MakeFixedFlatMap<std::string_view,
             //     run on the CPU in the GPU process; an ELF blob is parsed by
             //     the NPU driver and runs on the NPU.
             .config_entries =
-                (const SessionConfigEntry[]){
-                    {.key = "ep.openvinoexecutionprovider.load_config",
-                     .value = R"({
-                            "GPU": {
-                                "EXECUTION_MODE_HINT": "ACCURACY",
-                                "INFERENCE_PRECISION_HINT": "dynamic"
-                            },
-                            "NPU": {
-                                "EXECUTION_MODE_HINT": "ACCURACY",
-                                "NPU_USE_NPUW": "NO",
-                                "NPU_ALLOW_BYTECODE": "NO"
-                            }
-                        })"},
-                },
+                internal::kOpenVINOSessionConfig,
             // The minimum NPU driver version in 4-part dot-separated format.
             .min_npu_driver_version = "32.0.100.4404",
             // `SetOptimizedModelFilePath` does not work for the OpenVINO EP.
@@ -360,12 +376,7 @@ inline constexpr auto kKnownEPs = base::MakeFixedFlatMap<std::string_view,
             // value must align with the ORT WebGPU EP implementation. See:
             // https://github.com/microsoft/onnxruntime/blob/4576ea193c1c322115d2a75bb88026310add77c0/onnxruntime/core/providers/webgpu/webgpu_provider_options.h#L37
             .config_entries =
-                (const SessionConfigEntry[]){
-                    {.key = "ep.webgpuexecutionprovider.enableInt64",
-                     .value = "1"},
-                    {.key = "ep.webgpuexecutionprovider.enableRobustness",
-                     .value = "1"},
-                },
+                internal::kWebGpuSessionConfig,
             .compiled_model_format = CompiledModelFormat::kFullGraph,
             .offline_compilation_support = internal::kWebGpuOfflineCompilation,
         },

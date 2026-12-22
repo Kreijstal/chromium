@@ -81,7 +81,7 @@ if (is_win && enable_resource_allowlist_generation) {
   _chrome_resource_allowlist = "$target_gen_dir/chrome_resource_allowlist.txt"
 }
 
-if (is_win) {
+if (is_msvc) {
   action("reorder_imports") {
     script = "//build/win/reorder-imports.py"
 
@@ -104,6 +104,10 @@ if (is_win) {
       current_cpu,
     ]
     deps = [ ":chrome_initial" ]
+  }
+} else if (is_win) {
+  # MinGW links chrome.exe directly; no PDB to reorder.
+  group("reorder_imports") {
   }
 }
 
@@ -155,7 +159,7 @@ if (!is_android && !is_mac) {
     }
   }
 
-  if (is_win) {
+  if (is_msvc) {
     _chrome_output_name = "initialexe/chrome"
   } else {
     _chrome_output_name = "chrome"
@@ -239,6 +243,12 @@ if (!is_android && !is_mac) {
         "//sandbox/policy/mojom",
         "//third_party/crashpad/crashpad/util",
       ]
+      if (is_mingw) {
+        deps -= [
+          ":copy_first_run",
+          "//chrome/installer/util:did_run_support",
+        ]
+      }
 
       if (has_compatible_versions) {
         deps += [ ":copy_compatible_versions" ]
@@ -253,6 +263,16 @@ if (!is_android && !is_mac) {
         "//chrome/windows_services/elevated_tracing_service",
         "//components/crash/win:chrome_wer",
       ]
+      if (is_mingw) {
+        # System services for Google's installer; not part of this build.
+        data_deps -= [
+          "//chrome/elevation_service",
+          "//chrome/windows_services/elevated_tracing_service",
+        ]
+
+        # The port compiles notification_helper out (is_msvc only).
+        data_deps -= [ "//chrome/notification_helper" ]
+      }
 
       if (is_chrome_branded) {
         data_deps += [
@@ -273,7 +293,10 @@ if (!is_android && !is_mac) {
         # Set /SUBSYSTEM:WINDOWS for chrome.exe itself, unless a console build
         # has been requested.
         configs -= [ "//build/config/win:console" ]
-        configs += [ "//build/config/win:windowed" ]
+        configs += [
+          "//build/config/win:windowed",
+          "//build/config/win:wwinmain",
+        ]
       }
 
       configs += [
@@ -292,6 +315,14 @@ if (!is_android && !is_mac) {
       } else {
         # Increase the initial stack size. The default is 1MB, this is 8MB.
         ldflags = [ "/STACK:0x800000" ]
+      }
+      if (is_mingw) {
+        ldflags = []
+        if (current_cpu == "x86") {
+          ldflags += [ "-Wl,--stack,0x80000" ]
+        } else {
+          ldflags += [ "-Wl,--stack,0x800000" ]
+        }
       }
     } else if (use_aura) {
       # Non-Windows aura entrypoint.
@@ -493,9 +524,11 @@ if (is_win) {
     }
   }
 
-  copy("copy_first_run") {
-    sources = [ "app/FirstRun" ]
-    outputs = [ "$root_out_dir/First Run" ]
+  if (is_msvc) {
+    copy("copy_first_run") {
+      sources = [ "app/FirstRun" ]
+      outputs = [ "$root_out_dir/First Run" ]
+    }
   }
 
   if (has_compatible_versions) {

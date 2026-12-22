@@ -13,10 +13,18 @@ inline constexpr int LOCK_EX = 2;
 inline constexpr int LOCK_NB = 4;
 inline constexpr int LOCK_UN = 8;
 
+#ifndef S_IRUSR  // mingw-w64 defines these as macros
 inline constexpr int S_IRUSR = 0400;
+#endif
+#ifndef S_IWUSR  // mingw-w64 defines these as macros
 inline constexpr int S_IWUSR = 0200;
+#endif
+#ifndef S_IRGRP  // mingw-w64 defines these as macros
 inline constexpr int S_IRGRP = 0040;
+#endif
+#ifndef S_IROTH  // mingw-w64 defines these as macros
 inline constexpr int S_IROTH = 0004;
+#endif
 
 // Redirect close to _close
 inline int close(int fd) {

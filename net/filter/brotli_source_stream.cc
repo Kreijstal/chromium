@@ -21,7 +21,9 @@
 #include "base/timer/elapsed_timer.h"
 #include "net/base/features.h"
 #include "net/base/io_buffer.h"
+#if !defined(__MINGW32__)
 #include "net/filter/rust_brotli_decoder.h"
+#endif
 #include "net/filter/source_stream_type.h"
 #include "third_party/brotli/src/c/include/brotli/decode.h"
 #include "third_party/brotli/src/c/include/brotli/shared_dictionary.h"
@@ -83,6 +85,7 @@ class BrotliSourceStream : public FilterSourceStream {
       : FilterSourceStream(SourceStreamType::kBrotli, std::move(upstream)),
         dictionary_(std::move(dictionary)),
         dictionary_size_(dictionary_size) {
+#if !defined(__MINGW32__)
     if (base::FeatureList::IsEnabled(features::kRustBrotliInNet)) {
       rust_decoder_ = std::make_unique<rust_brotli::Decoder>();
       if (dictionary_) {
@@ -90,6 +93,7 @@ class BrotliSourceStream : public FilterSourceStream {
       }
       return;
     }
+#endif
     // The nullptrs mean the decoder will use malloc() and free() directly.
     brotli_state_.reset(BrotliDecoderCreateInstance(nullptr, nullptr, nullptr));
     CHECK(brotli_state_);
@@ -222,6 +226,7 @@ class BrotliSourceStream : public FilterSourceStream {
   // this stream, and removes the bytes that it read and wrote from them.
   BrotliDecoderResult Decompress(base::span<const uint8_t>& input,
                                  base::span<uint8_t>& output) {
+#if !defined(__MINGW32__)
     if (rust_decoder_) {
       const base::span<const uint8_t> dictionary =
           dictionary_ ? dictionary_->first(dictionary_size_)
@@ -232,6 +237,7 @@ class BrotliSourceStream : public FilterSourceStream {
       output = output.subspan(result.bytes_written);
       return static_cast<BrotliDecoderResult>(result.result);
     }
+#endif
     const uint8_t* next_in = input.data();
     size_t available_in = input.size();
     uint8_t* next_out = output.data();
@@ -248,9 +254,11 @@ class BrotliSourceStream : public FilterSourceStream {
   // value that isn't negative if there is none. It's an `int`, because codes
   // that the Rust crate may add wouldn't be valid `BrotliDecoderErrorCode`s.
   int GetErrorCode() const {
+#if !defined(__MINGW32__)
     if (rust_decoder_) {
       return rust_decoder_->error_code();
     }
+#endif
     return BrotliDecoderGetErrorCode(brotli_state_.get());
   }
 
@@ -269,7 +277,9 @@ class BrotliSourceStream : public FilterSourceStream {
   // Only one of these is set, depending on `features::kRustBrotliInNet`. The C
   // decoder keeps a pointer to `dictionary_`, so it must be destroyed first.
   std::unique_ptr<BrotliDecoderState, BrotliDecoderStateDeleter> brotli_state_;
+#if !defined(__MINGW32__)
   std::unique_ptr<rust_brotli::Decoder> rust_decoder_;
+#endif
 
   DecodingStatus decoding_status_ = DecodingStatus::DECODING_IN_PROGRESS;
 

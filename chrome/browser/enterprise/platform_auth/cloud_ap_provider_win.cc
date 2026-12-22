@@ -12,7 +12,11 @@
 #include <lmjoin.h>
 #include <proofofpossessioncookieinfo.h>
 #include <stdint.h>
+// mingw-w64 lacks the WebAuthenticationCoreManager header, and
+// base/win/post_async_results.h is MSVC-only in this port.
+#if !defined(__MINGW32__)
 #include <windows.security.authentication.web.core.h>
+#endif
 #include <wrl/client.h>
 
 #include <memory>
@@ -48,11 +52,13 @@
 #include "net/http/http_request_headers.h"
 #include "url/gurl.h"
 
+#if !defined(__MINGW32__)
 using ABI::Windows::Foundation::IAsyncOperation;
 using ABI::Windows::Security::Authentication::Web::Core::
     IWebAuthenticationCoreManagerStatics;
 using ABI::Windows::Security::Credentials::IWebAccountProvider;
 using ABI::Windows::Security::Credentials::WebAccountProvider;
+#endif
 using Microsoft::WRL::ComPtr;
 
 namespace enterprise_auth {
@@ -88,6 +94,9 @@ class WebAccountSupportFinder
     DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
     base::win::AssertComApartmentType(base::win::ComApartmentType::MTA);
 
+#if defined(__MINGW32__)
+    return;  // Unsupported; see the includes.
+#else
     // Get the `WebAuthenticationCoreManager`.
     ComPtr<IWebAuthenticationCoreManagerStatics> auth_manager;
     HRESULT hresult = base::win::GetActivationFactory<
@@ -118,6 +127,7 @@ class WebAccountSupportFinder
           << ": Failed to post result task for provider fetch; HRESULT = "
           << std::hex << hresult;
     }
+#endif
   }
 
  private:
@@ -132,6 +142,7 @@ class WebAccountSupportFinder
   }
 
   // Handles the result of a successful call to `FindAccountProviderAsync()`.
+#if !defined(__MINGW32__)
   void OnAccountProvider(ComPtr<IWebAccountProvider> account_provider) {
     DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
 
@@ -141,6 +152,7 @@ class WebAccountSupportFinder
                          ? CloudApProviderWin::SupportLevel::kEnabled
                          : CloudApProviderWin::SupportLevel::kDisabled;
   }
+#endif
 
   scoped_refptr<base::TaskRunner> result_runner_;
   OnSupportLevelCallback on_support_level_;
@@ -278,6 +290,10 @@ CloudApProviderWin::SupportLevel GetAadJoinSupportLevel() {
   CHECK_NE(base::PlatformThread::GetCurrentThreadType(),
            base::ThreadType::kBackground, base::NotFatalUntil::M161);
 
+#if defined(__MINGW32__)
+  // mingw-w64's lmjoin.h lacks the Azure AD join API.
+  return CloudApProviderWin::SupportLevel::kUnsupported;
+#else
   // If Azure AD join info retrieval fails, this feature is not supported.
   PDSREG_JOIN_INFO join_info = nullptr;
   if (FAILED(::NetGetAadJoinInformation(/*pcszTenantId=*/nullptr, &join_info)))
@@ -291,6 +307,7 @@ CloudApProviderWin::SupportLevel GetAadJoinSupportLevel() {
   return (!join_info || join_info->joinType == DSREG_UNKNOWN_JOIN)
              ? CloudApProviderWin::SupportLevel::kDisabled
              : CloudApProviderWin::SupportLevel::kEnabled;
+#endif
 }
 
 // Handles the results of checking for a WebAccount from the default provider.

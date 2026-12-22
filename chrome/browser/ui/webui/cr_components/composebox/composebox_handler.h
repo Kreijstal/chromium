@@ -60,6 +60,9 @@ class ComposeboxOmniboxClient : public ContextualOmniboxClient {
 class ComposeboxHandler : public composebox::mojom::PageHandler,
                           public ContextualSearchboxHandler {
  public:
+  // Two bases declare it; GCC calls the unqualified name ambiguous.
+  using GetSmartTabSharingActiveCallback =
+      composebox::mojom::PageHandler::GetSmartTabSharingActiveCallback;
   using ClearSessionHandleCallback = base::RepeatingClosure;
 
   ComposeboxHandler(

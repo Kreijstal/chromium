@@ -32,12 +32,15 @@
 #include "build/build_config.h"
 #include "components/cbor/constants.h"
 #include "components/cbor/experiment_metrics.h"
+#if !defined(__MINGW32__)
 #include "components/cbor/rust/cbor_rust.h"
+#endif
 
 namespace cbor {
 
 BASE_FEATURE(kUseRustCborParser, base::FEATURE_ENABLED_BY_DEFAULT);
 
+#if !defined(__MINGW32__)
 #define ASSERT_DECODER_ERROR_EQ(cpp_err, rust_err)                   \
   static_assert(std::to_underlying(Reader::DecoderError::cpp_err) == \
                 std::to_underlying(cbor::rust::Error::Tag::rust_err))
@@ -59,7 +62,7 @@ ASSERT_DECODER_ERROR_EQ(OUT_OF_ORDER_OR_DUPLICATE_KEY,
                         OutOfOrderOrDuplicateKey);
 // LINT.ThenChange(//components/cbor/reader.h:DecoderError,//components/cbor/rust/reader.rs:Error)
 #undef ASSERT_DECODER_ERROR_EQ
-
+#endif
 namespace constants {
 const char kUnsupportedMajorType[] = "Unsupported major type.";
 }
@@ -175,13 +178,14 @@ class [[nodiscard]] ScopedMetricsReporter {
   const base::ElapsedTimer timer_;
 };
 
+#if !defined(__MINGW32__)
 // Resolves `Reader::Config::use_rust`, defaulting to `kUseRustCborParser`.
 bool ShouldUseRustParser(std::optional<bool> use_rust) {
   return use_rust.has_value()
              ? *use_rust
              : base::FeatureList::IsEnabled(kUseRustCborParser);
 }
-
+#endif
 }  // namespace
 
 Reader::Config::Config() = default;
@@ -191,6 +195,7 @@ Reader::Reader(base::span<const uint8_t> data)
     : rest_(data), error_code_(DecoderError::CBOR_NO_ERROR) {}
 Reader::~Reader() = default;
 
+#if !defined(__MINGW32__)
 // static
 Value Reader::ConvertRustMapKeyToCpp(const cbor::rust::MapKey& rust_key) {
   if (const auto* v = rs::get_if<cbor::rust::MapKey::Int>(&rust_key)) {
@@ -246,7 +251,7 @@ Value Reader::ConvertRustValueToCpp(const cbor::rust::Value& rust_val) {
   }
   NOTREACHED();
 }
-
+#endif
 // static
 std::optional<Value> Reader::Read(base::span<uint8_t const> data,
                                   DecoderError* error_code_out,
@@ -280,13 +285,16 @@ std::optional<Value> Reader::Read(base::span<uint8_t const> data,
   DecoderError& error_code_out =
       config.error_code_out ? *config.error_code_out : ignored_error_code_out;
 
+#if !defined(__MINGW32__)
   const bool use_rust = ShouldUseRustParser(config.use_rust);
+#endif
 
   std::optional<ScopedMetricsReporter> reporter;
   if (internal::ShouldRecordMetrics(config.use_rust)) {
     reporter.emplace(data.size(), error_code_out);
   }
 
+#if !defined(__MINGW32__)
   if (use_rust) {
     cbor::rust::Config rust_config;
     rust_config.allow_invalid_utf8 = config.allow_invalid_utf8;
@@ -318,7 +326,7 @@ std::optional<Value> Reader::Read(base::span<uint8_t const> data,
 
     return ConvertRustValueToCpp(result->value);
   }
-
+#endif
   Reader reader(data);
   std::optional<Value> value = reader.DecodeCompleteDataItem(
       config, config.max_nesting_level, /*is_key=*/false);

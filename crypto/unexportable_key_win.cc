@@ -5,6 +5,55 @@
 #include "crypto/unexportable_key_win.h"
 
 #include <ncrypt.h>
+#if defined(__MINGW32__)
+// ncrypt.h type missing from mingw-w64.
+typedef struct _NCRYPT_PCP_TPM_WEB_AUTHN_ATTESTATION_STATEMENT {
+  UINT32 Magic;
+  UINT32 Version;
+  UINT32 HeaderSize;
+  UINT32 cbCertifyInfo;
+  UINT32 cbSignature;
+  UINT32 cbTpmPublic;
+} NCRYPT_PCP_TPM_WEB_AUTHN_ATTESTATION_STATEMENT;
+#ifndef NCRYPTBUFFER_CLAIM_KEYATTESTATION_NONCE
+#define NCRYPTBUFFER_CLAIM_KEYATTESTATION_NONCE 49
+#endif
+#ifndef NCRYPT_CLAIM_WEB_AUTH_SUBJECT_ONLY
+#define NCRYPT_CLAIM_WEB_AUTH_SUBJECT_ONLY 0x00000102
+#endif
+#ifndef NCRYPT_PCP_RSA_SCHEME_PROPERTY
+#define NCRYPT_PCP_RSA_SCHEME_PROPERTY L"PCP_RSA_SCHEME"
+#endif
+#ifndef NCRYPT_PCP_RSA_SCHEME_HASH_ALG_PROPERTY
+#define NCRYPT_PCP_RSA_SCHEME_HASH_ALG_PROPERTY L"PCP_RSA_SCHEME_HASH_ALG"
+#endif
+// Windows SDK ncrypt.h and bcrypt.h declarations missing from mingw-w64.
+// NCryptIsAlgSupported still determines provider support at runtime.
+#ifndef NCRYPT_USE_VIRTUAL_ISOLATION_FLAG
+#define NCRYPT_USE_VIRTUAL_ISOLATION_FLAG 0x00020000
+#endif
+#ifndef NCRYPT_MLDSA_ALGORITHM
+#define NCRYPT_MLDSA_ALGORITHM L"ML-DSA"
+#endif
+#ifndef NCRYPT_PARAMETER_SET_NAME_PROPERTY
+#define NCRYPT_PARAMETER_SET_NAME_PROPERTY L"ParameterSetName"
+#endif
+#ifndef BCRYPT_MLDSA_PARAMETER_SET_65
+#define BCRYPT_MLDSA_PARAMETER_SET_65 L"65"
+#endif
+#ifndef BCRYPT_PQDSA_PUBLIC_BLOB
+#define BCRYPT_PQDSA_PUBLIC_BLOB L"PQDSAPUBLICBLOB"
+struct BCRYPT_PQDSA_KEY_BLOB {
+  ULONG dwMagic;
+  ULONG cbParameterSet;
+  ULONG cbKey;
+};
+static_assert(sizeof(BCRYPT_PQDSA_KEY_BLOB) == 12);
+#endif
+#ifndef BCRYPT_ECDSA_ALGORITHM
+#define BCRYPT_ECDSA_ALGORITHM L"ECDSA"
+#endif
+#endif
 #include <tbs.h>
 
 #include <array>
@@ -429,6 +478,7 @@ std::optional<std::vector<uint8_t>> GetP256ECDSASPKI(NCRYPT_KEY_HANDLE key) {
     return std::nullopt;
   }
 
+#if !defined(COMPILER_GCC) // FIXME: missing NCRYPT_ECC_CURVE_NAME_PROPERTY
   // Sometimes NCrypt will return a generic dwMagic even when asked for a P-256
   // key. In that case, do extra validation to make sure that `key` is in fact
   // a P-256 key.
@@ -438,6 +488,7 @@ std::optional<std::vector<uint8_t>> GetP256ECDSASPKI(NCRYPT_KEY_HANDLE key) {
       return std::nullopt;
     }
   }
+#endif
 
   std::array<uint8_t, 1 + 32 + 32> x962 = {POINT_CONVERSION_UNCOMPRESSED};
   base::span(x962).last<64>().copy_from(key_bytes);

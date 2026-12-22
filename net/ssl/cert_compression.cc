@@ -13,7 +13,9 @@
 #include "base/containers/span.h"
 #include "base/feature_list.h"
 #include "net/base/features.h"
+#if !defined(__MINGW32__)
 #include "net/filter/rust_brotli_decoder.h"
+#endif
 #include "third_party/brotli/src/c/include/brotli/decode.h"
 #endif
 
@@ -27,6 +29,7 @@ namespace {
 // bytes. Like `BrotliDecoderDecompress()`, it ignores bytes after the stream.
 bool DecompressBrotli(base::span<const uint8_t> encoded,
                       base::span<uint8_t> decoded) {
+#if !defined(__MINGW32__)
   if (base::FeatureList::IsEnabled(features::kRustBrotliInNet)) {
     // RFC 8879 only allows brotli as RFC 7932 defines it, so like
     // `BrotliDecoderDecompress()`, the decoder rejects the large-window
@@ -37,6 +40,7 @@ bool DecompressBrotli(base::span<const uint8_t> encoded,
     return result.result == BROTLI_DECODER_RESULT_SUCCESS &&
            result.bytes_written == decoded.size();
   }
+#endif
   size_t decoded_size = decoded.size();
   return BrotliDecoderDecompress(encoded.size(), encoded.data(), &decoded_size,
                                  decoded.data()) ==

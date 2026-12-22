@@ -244,8 +244,16 @@ BatteryLevelProviderWin::GetBatteryStateImpl() {
   // Battery interfaces are enumerated at every sample to detect when a new
   // interface is added, and avoid holding dangling handles when a battery is
   // disconnected.
+#if defined(__MINGW32__)
+  // In a jumbo TU poclass.h may have already been included before INITGUID.
+  // MinGW's libuuid does not define this interface GUID.
+  static constexpr GUID kBatteryInterface = {
+      0x72631e54, 0x78a4, 0x11d0, {0xbc, 0xf7, 0x00, 0xaa, 0x00, 0xb7, 0xb3, 0x2a}};
+#else
+  const auto& kBatteryInterface = GUID_DEVICE_BATTERY;
+#endif
   base::win::ScopedDevInfo devices(::SetupDiGetClassDevs(
-      &GUID_DEVICE_BATTERY, 0, 0, DIGCF_PRESENT | DIGCF_DEVICEINTERFACE));
+      &kBatteryInterface, 0, 0, DIGCF_PRESENT | DIGCF_DEVICEINTERFACE));
   if (!devices.is_valid()) {
     return std::nullopt;
   }

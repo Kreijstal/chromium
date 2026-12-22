@@ -40,7 +40,7 @@
 #include "services/network/public/cpp/features.h"
 #include "third_party/blink/public/common/features.h"
 #include "third_party/blink/public/platform/web_runtime_features.h"
-#include "v8/include/v8-initialization.h"
+#include "v8-initialization.h"
 
 #if BUILDFLAG(IS_WIN)
 #include "base/win/win_util.h"

@@ -51,7 +51,8 @@
 #include "ui/gfx/geometry/size_f.h"
 #include "ui/touch_selection/touch_selection_controller.h"
 
-#if BUILDFLAG(IS_WIN)
+// mingw-w64's msctf.h lacks ITfHandwriting.
+#if BUILDFLAG(IS_WIN) && !defined(__MINGW32__)
 #include "content/browser/renderer_host/input/stylus_handwriting_controller_win.h"
 #include "ui/events/win/stylus_handwriting_properties_win.h"
 #endif  // BUILDFLAG(IS_WIN)
@@ -545,9 +546,11 @@ void RenderWidgetHostViewChildFrame::OnEditElementFocusedForStylusWriting(
     blink::mojom::StylusWritingFocusResultPtr focus_result) {
   auto* root = GetRootView();
   if (!root) {
+#if !defined(__MINGW32__)
     if (StylusHandwritingControllerWin::GetInstance()) {
       StylusHandwritingControllerWin::GetInstance()->OnFocusFailed();
     }
+#endif
     return;
   }
   // Transform proximate character bounds from child frame widget space to root

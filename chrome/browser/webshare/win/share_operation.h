@@ -96,6 +96,7 @@ class ShareOperation final {
   Microsoft::WRL::ComPtr<
       ABI::Windows::ApplicationModel::DataTransfer::IDataRequestDeferral>
       data_request_deferral_;
+#if !defined(__MINGW32__)
   std::unique_ptr<ShowShareUIForWindowOperation>
       show_share_ui_for_window_operation_;
   // Though this Vector is declared as using a raw IStorageItem*, because
@@ -104,6 +105,7 @@ class ShareOperation final {
   Microsoft::WRL::ComPtr<
       base::win::Vector<ABI::Windows::Storage::IStorageItem*>>
       storage_items_;
+#endif
   base::WeakPtrFactory<ShareOperation> weak_factory_{this};
 };
 

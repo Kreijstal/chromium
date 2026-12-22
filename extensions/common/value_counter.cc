@@ -25,6 +25,15 @@ struct ValueCounter::Entry {
   int count;
 };
 
+// Out of line: GCC needs the complete Entry for size().
+bool ValueCounter::is_empty() const {
+  return entries_.empty();
+}
+
+size_t ValueCounter::distinct_count() const {
+  return entries_.size();
+}
+
 ValueCounter::ValueCounter() {
 }
 

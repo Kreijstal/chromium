@@ -60,6 +60,8 @@ def main():
     )
     parser.add_argument('command', nargs='+', help='Linking command')
     args = parser.parse_args()
+    if sys.platform == 'win32':
+        args.command = wrapper_utils.StripMingwLibSuffixes(args.command)
 
     # Work-around for gold being slow-by-default. http://crbug.com/632230
     fast_env = dict(os.environ)

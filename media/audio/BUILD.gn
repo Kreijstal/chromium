@@ -242,12 +242,22 @@ source_set("audio") {
 
     deps += [ "//media/base/win:media_foundation_util" ]
 
-    libs += [
-      "dxguid.lib",
-      "setupapi.lib",
-      "winmm.lib",
-      "mmdevapi.lib",
-    ]
+    if (is_mingw) {
+      libs += [
+        "dxguid",
+        "ksuser",
+        "setupapi",
+        "winmm",
+        "mmdevapi",
+      ]
+    } else {
+      libs += [
+        "dxguid.lib",
+        "setupapi.lib",
+        "winmm.lib",
+        "mmdevapi.lib",
+      ]
+    }
   }
 
   if (is_android) {

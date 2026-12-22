@@ -332,7 +332,7 @@ FrameTree* GuestPageHolderImpl::CreateNewWindow(
 bool GuestPageHolderImpl::OnRenderFrameProxyVisibilityChanged(
     RenderFrameProxyHost* render_frame_proxy_host,
     blink::mojom::FrameVisibility visibility) {
-  CHECK(base::FeatureList::IsEnabled(features::kGuestViewMPArch));
+  CHECK(base::FeatureList::IsEnabled(::features::kGuestViewMPArch));
 
   if (render_frame_proxy_host->frame_tree_node() != frame_tree_.root()) {
     return false;

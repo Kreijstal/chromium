@@ -28,8 +28,13 @@ class ScopedInvalidParameterHandlerOverride {
  public:
   ScopedInvalidParameterHandlerOverride()
       : prev_invalid_parameter_handler_(
+#if defined(__MINGW32__)
+            // mingw-w64 has only the process-wide handler.
+            _set_invalid_parameter_handler(InvalidParameterHandler)) {}
+#else
             _set_thread_local_invalid_parameter_handler(
                 InvalidParameterHandler)) {}
+#endif
 
   ScopedInvalidParameterHandlerOverride(
       const ScopedInvalidParameterHandlerOverride&) = delete;
@@ -37,8 +42,12 @@ class ScopedInvalidParameterHandlerOverride {
       const ScopedInvalidParameterHandlerOverride&) = delete;
 
   ~ScopedInvalidParameterHandlerOverride() {
+#if defined(__MINGW32__)
+    _set_invalid_parameter_handler(prev_invalid_parameter_handler_);
+#else
     _set_thread_local_invalid_parameter_handler(
         prev_invalid_parameter_handler_);
+#endif
   }
 
  private:

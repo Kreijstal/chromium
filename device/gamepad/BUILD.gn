@@ -77,12 +77,18 @@ component("gamepad") {
 
   defines = [ "DEVICE_GAMEPAD_IMPLEMENTATION" ]
 
-  if (is_win) {
+  if (is_win && !is_mingw) {
+    # mingw-w64 has no GameInput.h.
     sources += [
       "gameinput_data_fetcher.cc",
       "gameinput_data_fetcher.h",
       "gameinput_gamepad_device.cc",
       "gameinput_gamepad_device.h",
+    ]
+  }
+
+  if (is_win) {
+    sources += [
       "gamepad_standard_mappings_win.cc",
       "hid_writer_win.cc",
       "hid_writer_win.h",
@@ -99,8 +105,18 @@ component("gamepad") {
       "xinput_haptic_gamepad_win.cc",
       "xinput_haptic_gamepad_win.h",
     ]
+    if (is_mingw) {
+      sources -= [
+        "wgi_data_fetcher_win.cc",
+        "wgi_data_fetcher_win.h",
+        "wgi_gamepad_device.cc",
+        "wgi_gamepad_device.h",
+      ]
+      libs = [ "hid" ]
+    } else {
+      libs = [ "hid.lib" ]
+    }
     deps += [ "//device/base" ]
-    libs = [ "hid.lib" ]
   }
 
   if (is_linux || is_chromeos) {

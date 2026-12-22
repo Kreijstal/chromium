@@ -72,23 +72,25 @@ source_set("orb_sniffers_headers_impl") {
   public_deps = [ ":orb_sniffers_headers" ]
 }
 
-rust_api_from_cpp("orb_sniffers_rs_api") {
-  visibility = [ ":*" ]
-  bindings_target = ":orb_sniffers_headers_impl"
-  public_headers = [ "orb/orb_sniffers.h" ]
-  root_namespaces = [ "network::orb" ]
-}
+if (!is_mingw) {
+  rust_api_from_cpp("orb_sniffers_rs_api") {
+    visibility = [ ":*" ]
+    bindings_target = ":orb_sniffers_headers_impl"
+    public_headers = [ "orb/orb_sniffers.h" ]
+    root_namespaces = [ "network::orb" ]
+  }
 
-rust_static_library("orb_sniffers_rust") {
-  crate_root = "orb/orb_sniffers.rs"
-  sources = [ crate_root ]
-  visibility = [ ":*" ]
-  deps = [ ":orb_sniffers_rs_api" ]
-  cpp_api_from_rust = {
-    target_name = "orb_sniffers_rust_bindings"
-    cpp_namespace = "network::orb::rust"
-    h_out = "${target_gen_dir}/orb/orb_sniffers_rust.h"
-    bindings_deps = [ ":orb_sniffers_rs_api" ]
+  rust_static_library("orb_sniffers_rust") {
+    crate_root = "orb/orb_sniffers.rs"
+    sources = [ crate_root ]
+    visibility = [ ":*" ]
+    deps = [ ":orb_sniffers_rs_api" ]
+    cpp_api_from_rust = {
+      target_name = "orb_sniffers_rust_bindings"
+      cpp_namespace = "network::orb::rust"
+      h_out = "${target_gen_dir}/orb/orb_sniffers_rust.h"
+      bindings_deps = [ ":orb_sniffers_rs_api" ]
+    }
   }
 }
 
@@ -99,9 +101,11 @@ source_set("orb_sniffers") {
   deps = [
     ":flags_and_switches",
     ":orb_sniffers_headers_impl",
-    ":orb_sniffers_rust_bindings",
     "//base",
   ]
+  if (!is_mingw) {
+    deps += [ ":orb_sniffers_rust_bindings" ]
+  }
 }
 
 component("cpp") {

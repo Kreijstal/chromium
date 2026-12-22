@@ -13,7 +13,7 @@
 #include "base/profiler/unwinder.h"
 #include "base/synchronization/lock.h"
 #include "base/thread_annotations.h"
-#include "v8/include/v8-unwinder.h"
+#include "v8-unwinder.h"
 
 namespace v8 {
 class Isolate;
