@@ -244,7 +244,7 @@ DiscardableSharedMemoryManager::DiscardableSharedMemoryManager()
       default_max_bytes_(GetDefaultMaxBytes()),
       max_bytes_(default_max_bytes_),
       effective_max_bytes_(default_max_bytes_),
-      bytes_allocated_(0),
+      bytes_allocated_(),
       // Current thread might not have a task runner in tests.
       enforce_memory_policy_task_runner_(
           base::SingleThreadTaskRunner::GetCurrentDefault()),
