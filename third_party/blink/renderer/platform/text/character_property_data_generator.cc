@@ -17,6 +17,7 @@
 #include <array>
 #include <cassert>
 #include <cstring>
+#include <filesystem>
 #include <fstream>
 #include <iterator>
 #include <memory>
@@ -58,7 +59,8 @@ void InitializeIcu(const char* exec_path) {
   base::FilePath path = base::FilePath::FromUTF8Unsafe(exec_path);
   path = path.DirName().AppendASCII("icudt" U_ICUDATA_TYPE_LETTER ".dat");
 
-  std::ifstream data_ifstream(path, std::ios_base::binary);
+  std::ifstream data_ifstream(std::filesystem::path(path.value()),
+                              std::ios_base::binary);
   // System ICU leaves an empty placeholder data file.
   if (!data_ifstream.is_open() ||
       data_ifstream.peek() == std::ifstream::traits_type::eof()) {
