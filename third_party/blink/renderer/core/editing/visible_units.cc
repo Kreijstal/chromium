@@ -1232,7 +1232,7 @@ VisiblePositionInFlatTree NextPositionOf(
 }
 
 template <typename Strategy>
-static VisiblePositionTemplate<Strategy> PreviousPositionOfAlgorithm(
+static VisiblePositionTemplate<Strategy> PreviousVisiblePositionOfAlgorithm(
     const PositionTemplate<Strategy>& position,
     EditingBoundaryCrossingRule rule) {
   const PositionTemplate<Strategy> prev_position =
@@ -1269,7 +1269,7 @@ static VisiblePositionTemplate<Strategy> PreviousPositionOfAlgorithm(
 VisiblePosition PreviousPositionOf(const VisiblePosition& visible_position,
                                    EditingBoundaryCrossingRule rule) {
   DCHECK(visible_position.IsValid()) << visible_position;
-  return PreviousPositionOfAlgorithm<EditingStrategy>(
+  return PreviousVisiblePositionOfAlgorithm<EditingStrategy>(
       visible_position.DeepEquivalent(), rule);
 }
 
@@ -1277,7 +1277,7 @@ VisiblePositionInFlatTree PreviousPositionOf(
     const VisiblePositionInFlatTree& visible_position,
     EditingBoundaryCrossingRule rule) {
   DCHECK(visible_position.IsValid()) << visible_position;
-  return PreviousPositionOfAlgorithm<EditingInFlatTreeStrategy>(
+  return PreviousVisiblePositionOfAlgorithm<EditingInFlatTreeStrategy>(
       visible_position.DeepEquivalent(), rule);
 }
 

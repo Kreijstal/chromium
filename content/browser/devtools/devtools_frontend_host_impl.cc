@@ -84,7 +84,7 @@ void DevToolsFrontendHost::SetupExtensionsAPI(
   frontend->SetupDevToolsExtensionAPI(extension_api);
 }
 
-base::span<const webui::ResourcePath> GetDevToolsResources();
+base::span<const ::webui::ResourcePath> GetDevToolsResources();
 
 // static
 scoped_refptr<base::RefCountedMemory>

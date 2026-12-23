@@ -345,7 +345,7 @@ bool UnboundedSurfaceWindowAura::InitWindow(const gfx::Rect& bounds_in_screen) {
   // manager fade-in crossfades with the page that stopped painting it.
   window_->SetProperty(aura::client::kAnimationsDisabledKey, true);
   if (base::FeatureList::IsEnabled(
-          features::kOmitNativeFrameOnShadowlessMenus)) {
+          ::features::kOmitNativeFrameOnShadowlessMenus)) {
     wm::SetShadowElevation(window_.get(), wm::kShadowElevationNone);
   }
   // TODO(crbug.com/508672616): Note that we may need to change this to a non-

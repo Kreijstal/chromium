@@ -807,7 +807,7 @@ void KeepAliveURLLoader::OnComplete(
         KeepAliveRequestTracker::RequestStageType::kLoaderCompleted;
     if (completion_status.error_code == net::ERR_BLOCKED_BY_CLIENT &&
         base::FeatureList::IsEnabled(
-            features::kKeepAliveReportBlockedByClient)) {
+            ::features::kKeepAliveReportBlockedByClient)) {
       next_stage =
           KeepAliveRequestTracker::RequestStageType::kRequestBlockedByClient;
     }
@@ -869,36 +869,36 @@ void KeepAliveURLLoader::OnCompleteInternal(
 size_t KeepAliveURLLoader::GetMaxAttemptsForRetry() const {
   CHECK(resource_request_.fetch_retry_options.has_value());
   return std::min(
-      features::kMaxRetryCount.Get(),
+      ::features::kMaxRetryCount.Get(),
       static_cast<size_t>(resource_request_.fetch_retry_options->max_attempts));
 }
 
 base::TimeDelta KeepAliveURLLoader::GetMaxAgeForRetry() const {
   CHECK(resource_request_.fetch_retry_options.has_value());
   if (!resource_request_.fetch_retry_options->max_age.has_value()) {
-    return features::kMaxRetryAge.Get();
+    return ::features::kMaxRetryAge.Get();
   }
 
-  return std::min(features::kMaxRetryAge.Get(),
+  return std::min(::features::kMaxRetryAge.Get(),
                   resource_request_.fetch_retry_options->max_age.value());
 }
 
 base::TimeDelta KeepAliveURLLoader::GetInitialTimeDeltaForRetry() const {
   CHECK(resource_request_.fetch_retry_options.has_value());
   if (!resource_request_.fetch_retry_options->initial_delay.has_value()) {
-    return features::kMinRetryDelta.Get();
+    return ::features::kMinRetryDelta.Get();
   }
-  return std::max(features::kMinRetryDelta.Get(),
+  return std::max(::features::kMinRetryDelta.Get(),
                   resource_request_.fetch_retry_options->initial_delay.value());
 }
 
 double KeepAliveURLLoader::GetBackoffFactorForRetry() const {
   CHECK(resource_request_.fetch_retry_options.has_value());
   if (!resource_request_.fetch_retry_options->backoff_factor.has_value()) {
-    return features::kMinRetryBackoffFactor.Get();
+    return ::features::kMinRetryBackoffFactor.Get();
   }
   return std::max(
-      features::kMinRetryBackoffFactor.Get(),
+      ::features::kMinRetryBackoffFactor.Get(),
       resource_request_.fetch_retry_options->backoff_factor.value());
 }
 
@@ -1064,7 +1064,7 @@ void KeepAliveURLLoader::AttemptRetryIfAllowed() {
   resource_request_ = original_resource_request_;
   stored_url_load_ = std::make_unique<StoredURLLoad>();
   last_url_ = initial_url_;
-  if (features::kAddRetryHeader.Get()) {
+  if (::features::kAddRetryHeader.Get()) {
     // Add retry information in the header.
     resource_request_.headers.SetHeader(kRetryAttemptsHeader,
                                         base::NumberToString(retry_count_));

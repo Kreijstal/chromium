@@ -164,7 +164,7 @@ blink::mojom::PointerLockResult RenderWidgetHostViewEventHandler::LockPointer(
   // Retain legacy window-relative restoration for headless screens and
   // embedders without screen mapping.
   if (base::FeatureList::IsEnabled(
-          features::kPointerLockRestoreScreenPosition) &&
+          ::features::kPointerLockRestoreScreenPosition) &&
       !window_->GetHost()->SupportsMouseLock() &&
       !display::Screen::Get()->IsHeadless() &&
       aura::client::GetScreenPositionClient(root_window)) {

@@ -362,7 +362,7 @@ class KeepAliveURLLoaderService::KeepAliveURLLoaderFactoriesBase {
   }
 
   bool CheckRetryEligibility(const net::NetworkIsolationKey& key) {
-    if (retry_count_ < features::kMaxRetriesPerFactory.Get()) {
+    if (retry_count_ < ::features::kMaxRetriesPerFactory.Get()) {
       return service_->CheckRetryEligibility(key);
     }
     return false;
@@ -667,7 +667,7 @@ bool KeepAliveURLLoaderService::CheckRetryEligibility(
   if (it == retry_counts_.end()) {
     return true;
   }
-  return it->second < features::kMaxRetriesPerNetworkIsolationKey.Get();
+  return it->second < ::features::kMaxRetriesPerNetworkIsolationKey.Get();
 }
 
 void KeepAliveURLLoaderService::OnRetryScheduled(

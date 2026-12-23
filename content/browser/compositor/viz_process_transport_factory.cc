@@ -279,7 +279,7 @@ VizProcessTransportFactory::GetHostFrameSinkManager() {
 scoped_refptr<base::SingleThreadTaskRunner>
 VizProcessTransportFactory::GetCompositorTaskRunner() {
   if (!base::FeatureList::IsEnabled(
-          features::kPrioritizeCompositorTaskRunnerOnStartup) ||
+          ::features::kPrioritizeCompositorTaskRunnerOnStartup) ||
       GetContentClient()->browser()->IsBrowserStartupComplete()) {
     return base::SingleThreadTaskRunner::GetCurrentDefault();
   }
@@ -533,7 +533,7 @@ VizProcessTransportFactory::TryCreateContextsForGpuCompositing(
   CHECK(!is_gpu_compositing_disabled_, base::NotFatalUntil::M159);
 
   if (!gpu_channel_host && base::FeatureList::IsEnabled(
-                               features::kShutdownForFailedChannelCreation)) {
+                               ::features::kShutdownForFailedChannelCreation)) {
     // If passed in `gpu_channel_host` is null, the previous EstablishGpuChannel
     // have failed. It means the gpu process have died but the browser UI thread
     // have not received child process disconnect signal. Manually remove it

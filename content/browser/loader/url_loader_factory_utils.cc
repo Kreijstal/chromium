@@ -243,7 +243,7 @@ void MaybeRecordResourceBrokerRoutingDecision(
       terminal_params.is_for_network_service() && factory_params &&
       !factory_params->is_trusted && content_client_params &&
       content_client_params->frame() &&
-      base::FeatureList::IsEnabled(features::kResourceBroker)) {
+      base::FeatureList::IsEnabled(::features::kResourceBroker)) {
     const url::Origin& origin =
         factory_params->isolated_world_origin_lock.has_value()
             ? *factory_params->isolated_world_origin_lock

@@ -714,7 +714,7 @@ void NavigationURLLoaderImpl::Start() {
                       WebUIURLLoaderFactoryPasskey::GetPassKey(),
                       frame_tree_node->current_frame_host(), scheme, {},
                       base::FeatureList::IsEnabled(
-                          features::kPrioritizeWebUINavigationURLLoader)
+                          ::features::kPrioritizeWebUINavigationURLLoader)
                           ? GetNavigationNetworkResponseTaskRunner()
                           : nullptr),
                   network::mojom::kBrowserProcessId),
@@ -774,7 +774,7 @@ void NavigationURLLoaderImpl::CreateInterceptors() {
     // The interceptor may not be created in certain cases (e.g., the origin
     // is not secure).
     if (service_worker_interceptor) {
-      if (features::IsPrefetchServiceWorkerEnabled(browser_context_)) {
+      if (::features::IsPrefetchServiceWorkerEnabled(browser_context_)) {
         // Set up an interceptor for ServiceWorker-controlled prefetches. This
         // is needed before the ServiceWorkerMainResourceLoaderInterceptor which
         // would also intercept the request for ServiceWorker-controlled URLs.
@@ -1662,7 +1662,7 @@ void NavigationURLLoaderImpl::OnReceiveRedirect(
   } else {
     bool bypass_redirect_checks = false;
     if (base::FeatureList::IsEnabled(
-            features::kBypassRedirectChecksPerRequest)) {
+            ::features::kBypassRedirectChecksPerRequest)) {
       // A proxying URLLoaderFactory may authorize a redirect to bypass safety
       // checks. This authorization is set directly on the NavigationRequest
       // in the browser process. NavigationURLLoaderImpl doesn't have a direct
