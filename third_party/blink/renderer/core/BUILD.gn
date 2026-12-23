@@ -1561,7 +1561,7 @@ blink_core_sources("core_generated_cc_only") {
            "//third_party/blink/renderer/core/probe",
          ]
 
-  if (is_win) {
+  if (is_msvc) {
     cflags = [ "/wd4065" ]
   }
 }
