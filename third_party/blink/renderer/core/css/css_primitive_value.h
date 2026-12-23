@@ -532,6 +532,14 @@ CORE_EXPORT float CSSPrimitiveValue::ComputeLength(
 template <>
 CORE_EXPORT double CSSPrimitiveValue::ComputeLength(
     const CSSLengthResolver&) const;
+
+template <>
+CORE_EXPORT float CSSPrimitiveValue::ComputePercentage(
+    const CSSLengthResolver&) const;
+
+template <>
+CORE_EXPORT double CSSPrimitiveValue::ComputePercentage(
+    const CSSLengthResolver&) const;
 }  // namespace blink
 
 #endif  // THIRD_PARTY_BLINK_RENDERER_CORE_CSS_CSS_PRIMITIVE_VALUE_H_

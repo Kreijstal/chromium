@@ -29,14 +29,14 @@ namespace content {
 namespace {
 using WebContentsDevToolsMap =
     std::map<WebContents*, WebContentsDevToolsAgentHost*>;
-WebContentsDevToolsMap& GetAgentHostInstances() {
+WebContentsDevToolsMap& GetWebContentsAgentHosts() {
   static base::NoDestructor<WebContentsDevToolsMap> agent_host_instances;
   return *agent_host_instances;
 }
 
 WebContentsDevToolsAgentHost* FindAgentHost(WebContents* wc) {
-  auto it = GetAgentHostInstances().find(wc);
-  return it == GetAgentHostInstances().end() ? nullptr : it->second;
+  auto it = GetWebContentsAgentHosts().find(wc);
+  return it == GetWebContentsAgentHosts().end() ? nullptr : it->second;
 }
 
 // Returns true if the primary main frame has an active or committing
@@ -234,13 +234,13 @@ void WebContentsDevToolsAgentHost::InnerAttach(WebContents* wc) {
   // a different host created.
   // TODO(caseq): find a better solution. See also a similar comment in
   // RenderFrameDevToolsAgentHost::SetFrameTreeNode();
-  auto prev_entry = GetAgentHostInstances().find(wc);
-  if (prev_entry != GetAgentHostInstances().end()) {
+  auto prev_entry = GetWebContentsAgentHosts().find(wc);
+  if (prev_entry != GetWebContentsAgentHosts().end()) {
     CHECK_NE(prev_entry->second, this);
     prev_entry->second->InnerDetach();
   }
   const bool inserted =
-      GetAgentHostInstances().insert(std::make_pair(wc, this)).second;
+      GetWebContentsAgentHosts().insert(std::make_pair(wc, this)).second;
   CHECK(inserted);
   Observe(wc);
   is_unloaded_ = ComputeIsUnloaded();
@@ -256,7 +256,7 @@ void WebContentsDevToolsAgentHost::InnerAttach(WebContents* wc) {
 void WebContentsDevToolsAgentHost::InnerDetach() {
   CHECK_EQ(this, FindAgentHost(web_contents()), base::NotFatalUntil::M159);
   auto_attacher_->SetWebContents(nullptr);
-  GetAgentHostInstances().erase(web_contents());
+  GetWebContentsAgentHosts().erase(web_contents());
   Observe(nullptr);
   // We may or may not be destructed here, depending on embedders
   // potentially retaining references.

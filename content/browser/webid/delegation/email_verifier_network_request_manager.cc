@@ -43,7 +43,7 @@ constexpr char kSigningAlgValuesSupportedKey[] = "signing_alg_values_supported";
 // Optional issuer branding, in the same format as the FedCM config file's
 // `branding` dictionary.
 constexpr char kBrandingKey[] = "branding";
-constexpr char kBrandingIconsKey[] = "icons";
+constexpr char kEmailIconsKey[] = "icons";
 
 // Size constraints, in pixels, for selecting the issuer logo from
 // `branding.icons`. The desktop permission popup renders the logo at 20x20
@@ -101,7 +101,7 @@ void OnEmailWellKnownParsed(
 
   // A missing or malformed `branding` is not an error.
   if (const base::DictValue* branding = result->FindDict(kBrandingKey)) {
-    if (const base::ListValue* icons = branding->FindList(kBrandingIconsKey)) {
+    if (const base::ListValue* icons = branding->FindList(kEmailIconsKey)) {
       well_known.brand_icon_url = FindBestMatchingIconUrl(
           *icons, kBrandIconIdealSize, kBrandIconMinimumSize, well_known_url);
     }
