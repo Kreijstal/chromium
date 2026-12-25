@@ -6,6 +6,8 @@
 
 #include <utility>
 
+#include "media/gpu/windows/d3d12_helpers.h"
+
 namespace media {
 
 D3D12CommandAllocatorProvider::D3D12CommandAllocatorProvider(
